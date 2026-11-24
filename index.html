@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>Beer Brawl</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%20120%27%3E%3Cpath%20d%3D%27M30%2040h52v58a10%2010%200%200%201-10%2010H40a10%2010%200%200%201-10-10z%27%20fill%3D%27%23ffb400%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%274%27/%3E%3Cpath%20d%3D%27M82%2052h10a13%2013%200%200%201%200%2034H82%27%20fill%3D%27none%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%276%27/%3E%3Ccircle%20cx%3D%2738%27%20cy%3D%2736%27%20r%3D%2712%27%20fill%3D%27%23fff%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%273%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2728%27%20r%3D%2715%27%20fill%3D%27%23fff%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%273%27/%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2736%27%20r%3D%2712%27%20fill%3D%27%23fff%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%273%27/%3E%3Crect%20x%3D%2732%27%20y%3D%2738%27%20width%3D%2748%27%20height%3D%278%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#5a0000">
+    <style>
+        :root { --s: 1; --u: calc(var(--s) * 1px); }
+        * {
+            -webkit-user-select: none; user-select: none;
+            -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+        }
+        html, body { height: 100%; margin: 0; }
+        body {
+            position: fixed; inset: 0;
+            background: rgb(146,0,0);
+            transition: background 1.5s;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
+            font-family: system-ui, sans-serif;
+            color: #fff;
+        }
+        #bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; transition: opacity .5s; }
+        #bg svg { position: absolute; left: 0; width: 100%; }
+        #bgS { top: calc(8% + env(safe-area-inset-top)); height: 34%; }
+        #bgG { bottom: 0; height: 30%; }
+        .ui { position: fixed; z-index: 5; }
+        #hud { top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); pointer-events: none; text-shadow: 0 1px 4px #000; }
+        #score { font-size: 26px; font-weight: 700; }
+        #lvl { font-size: 13px; opacity: .9; margin: 2px 0 6px; max-width: 62vw; }
+        #bar { width: min(180px, 50vw); height: 8px; background: rgba(0,0,0,.4); border-radius: 4px; overflow: hidden; }
+        #fill { height: 100%; width: 0; background: #ffd24a; transition: width .3s; }
+        #shop {
+            top: calc(150px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left));
+            display: flex; flex-direction: column; gap: 6px; width: min(172px, 44vw);
+        }
+        #shop button {
+            font: inherit; font-size: 11.5px; line-height: 1.25; color: #fff; cursor: pointer;
+            background: rgba(0,0,0,.6); border: 2px solid #ffd24a; border-radius: 10px;
+            padding: 6px 8px; text-align: left;
+        }
+        #shop button[hidden] { display: none; }
+        #shop.off { display: none; }
+        #bHide { top: calc(112px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); width: 36px; height: 32px; font: inherit; font-size: 18px; font-weight: 700; line-height: 1; color: #fff; background: rgba(0,0,0,.6); border: 2px solid #ffd24a; border-radius: 10px; cursor: pointer; padding: 0; }
+        #bNG { border-color: #7CFF7C !important; }
+        #catcher { bottom: calc(12px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 1px 4px #000; }
+        #cIcon { font-size: calc(54 * var(--u)); line-height: 1; }
+        #cBar { width: calc(130 * var(--u)); min-width: 90px; height: 10px; margin: 2px auto; background: rgba(0,0,0,.5); border: 1px solid #fff; border-radius: 6px; overflow: hidden; }
+        #cFill { height: 100%; width: 100%; background: #5cf; transition: width .2s; }
+        #cTxt { font-size: 12px; white-space: nowrap; }
+        #equip { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+        #slots { display: flex; flex-direction: column; gap: 6px; }
+        .slot { width: 44px; height: 44px; border: 2px dashed #ffd24a; border-radius: 10px; background: rgba(0,0,0,.45); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
+        .slot small { font-size: 10px; }
+        #bMenu, #bBag { font-size: 20px; background: rgba(0,0,0,.6); border: 2px solid #ffd24a; border-radius: 10px; width: 44px; height: 44px; cursor: pointer; color: #fff; padding: 0; }
+        #bag { width: min(220px, 60vw); max-height: 50vh; overflow: auto; background: rgba(0,0,0,.85); border: 2px solid #ffd24a; border-radius: 10px; padding: 6px; font-size: 12px; touch-action: pan-y; }
+        #bag[hidden] { display: none; }
+        #bag button { display: block; width: 100%; text-align: left; margin-bottom: 4px; background: rgba(255,255,255,.08); color: #fff; border: 2px solid transparent; border-radius: 8px; padding: 5px; font: inherit; cursor: pointer; }
+        #bag button.on { border-color: #7CFF7C; }
+        .mug { font-size: calc(28 * var(--u)); z-index: 4; }
+        #shop button:disabled { opacity: .45; cursor: default; border-color: #888; }
+        #shop button:focus-visible { outline: 3px solid #fff; }
+        #hint { bottom: calc(125px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 14px; opacity: .8; pointer-events: none; text-shadow: 0 1px 3px #000; }
+        #banner {
+            top: 38%; left: 0; right: 0; text-align: center; font-size: clamp(24px, 7vw, 60px);
+            font-weight: 800; pointer-events: none; opacity: 0; text-shadow: 0 3px 10px #000; padding: 0 10px;
+        }
+        #bossbar { top: calc(100px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(320px, 80vw); text-align: center; display: none; pointer-events: none; text-shadow: 0 1px 4px #000; font-size: 14px; }
+        #bname { font-weight: 700; margin-bottom: 4px; }
+        #bhp { height: 12px; background: rgba(0,0,0,.5); border-radius: 6px; overflow: hidden; border: 1px solid #fff; }
+        #bfill { height: 100%; width: 100%; background: #ff4a4a; transition: width .15s; }
+        .a { position: absolute; line-height: 1; pointer-events: none; }
+        .a span { position: absolute; line-height: 1; }
+        .boom { width: calc(90 * var(--u)); height: calc(90 * var(--u)); }
+        .boom .big { font-size: calc(90 * var(--u)); left: 0; top: 0; }
+        .boom .beer { font-size: calc(40 * var(--u)); right: calc(-16 * var(--u)); bottom: calc(-8 * var(--u)); }
+        .croc { width: calc(90 * var(--u)); height: calc(80 * var(--u)); }
+        .croc .flip { position: absolute; inset: 0; }
+        .croc .bike { font-size: calc(80 * var(--u)); left: 0; top: 0; }
+        .croc .gator { font-size: calc(46 * var(--u)); left: calc(22 * var(--u)); top: calc(-14 * var(--u)); }
+        .croc .beer { font-size: calc(30 * var(--u)); left: calc(-6 * var(--u)); top: calc(16 * var(--u)); }
+        .shrimp { width: calc(60 * var(--u)); height: calc(60 * var(--u)); pointer-events: auto; cursor: pointer; }
+        .shrimp .sh { font-size: calc(56 * var(--u)); left: 0; top: 0; }
+        .shrimp .jk { font-size: calc(34 * var(--u)); left: calc(12 * var(--u)); top: calc(16 * var(--u)); }
+        .shrimp .beer { font-size: calc(28 * var(--u)); right: calc(-14 * var(--u)); bottom: 0; }
+        .boss { width: calc(220 * var(--u)); height: calc(200 * var(--u)); pointer-events: auto; cursor: crosshair; z-index: 3; }
+        .boss .bb { font-size: calc(170 * var(--u)); left: calc(10 * var(--u)); top: 0; }
+        .boss .bbeer { font-size: calc(80 * var(--u)); right: calc(-6 * var(--u)); bottom: 0; }
+        .rage { font-size: calc(60 * var(--u)); }
+        .bomb { font-size: calc(44 * var(--u)); padding: calc(14 * var(--u)); margin: calc(-14 * var(--u)); pointer-events: auto; cursor: pointer; z-index: 4; }
+        .warnI { position: absolute; right: calc(-6 * var(--u)); top: calc(-22 * var(--u)); font-size: calc(54 * var(--u)); animation: warnP .25s infinite alternate; z-index: 5; }
+        @keyframes warnP { to { transform: scale(1.25) rotate(8deg); } }
+        .dzone { border: 3px dashed #ff4a3a; border-radius: 14px; background: rgba(255,50,40,.2); animation: dngP .3s infinite alternate; z-index: 2; }
+        @keyframes dngP { to { background: rgba(255,50,40,.4); transform: scale(1.04); } }
+        .beam.laser { background: linear-gradient(#e8fbff, #35c8ff 35%, rgba(0,120,255,.5)); box-shadow: 0 0 26px 8px rgba(40,160,255,.8); }
+        .beam.hell { background: linear-gradient(#ffe0ff, #ff2fb0 35%, rgba(120,0,200,.55)); box-shadow: 0 0 26px 8px rgba(220,40,200,.8); }
+        .frost.emp { background: radial-gradient(ellipse at center, rgba(255,240,100,0) 35%, rgba(255,230,60,.4) 100%); }
+        .ink.red { background: radial-gradient(circle at 40% 35%, #8a1020, #2a0208 70%); }
+        .beam { transform-origin: 50% 0; border-radius: 30px; background: linear-gradient(#fff3a0, #ff9a00 35%, rgba(255,70,0,.55)); box-shadow: 0 0 26px 8px rgba(255,110,0,.8); z-index: 3; }
+        .ink { border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a3a52, #0a0a14 70%); box-shadow: 0 0 20px rgba(0,0,0,.8); pointer-events: auto; cursor: pointer; z-index: 6; }
+        .frost { inset: 0; background: radial-gradient(ellipse at center, rgba(150,220,255,0) 35%, rgba(120,200,255,.5) 100%); z-index: 2; }
+        .hitfx { inset: 0; background: radial-gradient(ellipse at center, rgba(255,0,0,0) 40%, rgba(255,40,40,.5) 100%); z-index: 7; }
+        .stun { font-size: calc(60 * var(--u)); right: 0; top: calc(-24 * var(--u)); animation: warnP .3s infinite alternate; z-index: 5; }
+        .skunk .sh { filter: hue-rotate(80deg) saturate(1.5) brightness(.9); }
+        #ngv { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s; background: radial-gradient(ellipse at center, rgba(120,60,255,0) 52%, rgba(130,70,255,calc(.14 + .05 * var(--ng, 1))) 100%); }
+        body.stink #ngv { background: radial-gradient(ellipse at center, rgba(90,200,60,0) 45%, rgba(90,200,60,.4) 100%); }
+        body.over #ngv { opacity: 1; background: radial-gradient(ellipse at center, rgba(255,120,0,0) 45%, rgba(255,110,0,.45) 100%); }
+        #bOver { font-size: 11px; line-height: 1.15; font-weight: 800; background: rgba(70,20,0,.8); border: 2px solid #ff8a00; border-radius: 10px; width: 44px; height: 44px; cursor: pointer; color: #fff; padding: 0; }
+        #bOver.rdy { animation: ovP 1s infinite alternate; }
+        #bOver.on { background: #ff6a00; }
+        #bOver:disabled { opacity: .6; cursor: default; }
+        @keyframes ovP { to { box-shadow: 0 0 14px 3px rgba(255,140,0,.9); } }
+        .plus { font-weight: 800; font-size: 22px; color: #ffd24a; text-shadow: 0 1px 3px #000; z-index: 4; }
+        .scr { position: fixed; inset: 0; z-index: 100; background: rgba(25,0,0,.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; overflow: auto; text-align: center; touch-action: manipulation; }
+        .scr[hidden] { display: none; }
+        .scr h1 { margin: 0; font-size: clamp(28px, 8vw, 46px); }
+        .scr h2 { margin: 0; }
+        .mb { display: block; width: min(320px, 86vw); box-sizing: border-box; font: inherit; font-size: 16px; color: #fff; background: rgba(255,255,255,.1); border: 2px solid #ffd24a; border-radius: 12px; padding: 12px; cursor: pointer; text-decoration: none; text-align: center; }
+        .mb:disabled { opacity: .4; cursor: default; }
+        .mb.danger { border-color: #ff6a6a; }
+        .card { width: min(360px, 90vw); box-sizing: border-box; background: rgba(255,255,255,.06); border: 2px solid rgba(255,210,74,.45); border-radius: 14px; padding: 4px 14px; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; text-align: left; font-size: 15px; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .row:last-child { border-bottom: 0; }
+        .sl { display: flex; align-items: center; gap: 8px; flex: 0 0 55%; }
+        .sl b { min-width: 40px; text-align: right; font-size: 13px; color: #ffd24a; }
+        .sw { -webkit-appearance: none; appearance: none; flex: 0 0 auto; width: 46px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.2); position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+        .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+        .sw:checked { background: #ffd24a; }
+        .sw:checked::after { left: 23px; }
+        .scr input:focus-visible, .scr select:focus-visible, .mb:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+        .scr input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+        .scr input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #ffd24a var(--p, 50%), rgba(255,255,255,.2) var(--p, 50%)); }
+        .scr input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: #fff; border: 3px solid #ffd24a; box-shadow: 0 1px 4px #000; }
+        .scr input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: rgba(255,255,255,.2); }
+        .scr input[type=range]::-moz-range-progress { height: 8px; border-radius: 4px; background: #ffd24a; }
+        .scr input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #ffd24a; }
+        .scr select { -webkit-appearance: none; appearance: none; font: inherit; font-size: 15px; padding: 8px 32px 8px 12px; color: #fff; cursor: pointer; border: 2px solid #ffd24a; border-radius: 10px;
+            background: #2a1111 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23ffd24a' stroke-width='2'/></svg>") no-repeat right 10px center; }
+        .scr option { background: #2a1111; color: #fff; }
+        .scr .small { font-size: 12px; opacity: .75; max-width: 340px; margin: 4px 0 0; }
+        #warn p { max-width: 440px; line-height: 1.45; }
+        #mInfo { opacity: .85; margin-bottom: 6px; }
+        #stBody { width: min(340px, 88vw); text-align: left; font-size: 15px; line-height: 1.7; }
+        #dim { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 1000; }
+        /* ---------- кнопки главного меню ---------- */
+        #menu .mb { --c: #ffd24a; --d: #6b4a00; position: relative; font-weight: 700; letter-spacing: .2px; border: 2px solid var(--c); background: linear-gradient(color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); box-shadow: 0 4px 0 var(--d), 0 8px 12px rgba(0,0,0,.45); transition: transform .12s, box-shadow .12s, filter .12s; animation: menuPop .45s backwards; }
+        #menu .mb:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.18); }
+        #menu .mb:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--d), 0 3px 6px rgba(0,0,0,.45); filter: brightness(1.05); }
+        #menu .mb:disabled { filter: grayscale(1); box-shadow: 0 3px 0 #333; }
+        #menu .mb { flex-shrink: 0; } /* в колонке с прокруткой кнопка с overflow:hidden сжималась и обрезала текст */
+        #menu #mCont { --c: #5a2a00; --d: #4a2000; font-size: clamp(15px, 4.8vw, 18px); line-height: 1.2; font-weight: 900; color: #3a1a00; padding: 15px 12px 13px; overflow: hidden; background: linear-gradient(#ffe27a, #ffb400 55%, #e07400); border-color: #5a2a00; animation: menuPop .45s .05s backwards, beerGlow 2.4s ease-in-out .6s infinite; }
+        #menu #mCont::before { content: '🍺 '; }
+        #menu #mCont::after { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 9px; pointer-events: none; background: radial-gradient(circle at 11px 0, #fff 7px, transparent 8px) 0 0 / 22px 10px repeat-x; opacity: .92; }
+        #menu #mCont:disabled { animation: menuPop .45s .05s backwards; }
+        #menu #mNew { --c: #ff8a5c; --d: #6a2a10; animation-delay: .1s; }
+        #menu #mNew::before { content: '🔥 '; }
+        #menu #mDaily { --c: #6be585; --d: #145a2a; animation-delay: .15s; }
+        #menu #mPerks { --c: #c08cff; --d: #40206a; animation-delay: .2s; }
+        #menu #mStats { --c: #5cc8ff; --d: #0e4a6a; animation-delay: .25s; }
+        #menu #mStats::before { content: '🏆 '; }
+        #menu #mSet { --c: #d0d0d0; --d: #444; animation-delay: .3s; }
+        #menu #mSet::before { content: '⚙️ '; }
+        #menu .mrow { animation: menuPop .45s .35s backwards; }
+        #menu .mrow .mb { --c: #9fb0b0; --d: #333; animation: none; font-weight: 600; }
+        #menu #mDon { --c: #ff6a9a; --d: #6a1a38; animation-delay: .4s; }
+        #menu #mDon:not(:disabled) { animation: menuPop .45s .4s backwards, heartBeat 1.6s ease-in-out 1s infinite; }
+        #menu .mb.hot { animation: menuPop .45s .15s backwards, hotPulse 1.1s ease-in-out .6s infinite; }
+        @keyframes menuPop { from { opacity: 0; transform: translateY(16px) scale(.95); } }
+        @keyframes beerGlow { 50% { box-shadow: 0 4px 0 #4a2000, 0 0 24px rgba(255,190,40,.8), 0 8px 12px rgba(0,0,0,.45); } }
+        @keyframes hotPulse { 50% { box-shadow: 0 4px 0 var(--d), 0 0 20px color-mix(in srgb, var(--c) 85%, transparent), 0 8px 12px rgba(0,0,0,.45); } }
+        @keyframes heartBeat { 0%, 60%, 100% { transform: scale(1); } 70% { transform: scale(1.03); } 80% { transform: scale(1); } 90% { transform: scale(1.03); } }
+        .re #menu .mb, .re #menu .mrow { animation: none !important; }
+        .logo { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 6px; }
+        .logo svg { animation: bob 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
+        @keyframes bob { 50% { transform: translateY(-6px); } }
+        .re .logo svg { animation: none; }
+        .ltitle { font-size: clamp(30px, 9vw, 52px); font-weight: 900; letter-spacing: 1px; line-height: 1.05; background: linear-gradient(#fff6b0, #ffb400 60%, #e06a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #5a2a00) drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+        .lsub { font-size: 26px; letter-spacing: 6px; }
+        .mrow { display: flex; gap: 8px; width: min(320px, 86vw); }
+        .mrow .mb { width: auto; flex: 1; font-size: 14px; padding: 10px 6px; }
+        .pk { display: block; width: 100%; text-align: left; margin: 4px 0; background: rgba(255,255,255,.08); color: #fff; border: 2px solid #ffd24a; border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+        .pk:disabled { opacity: .5; cursor: default; border-color: #888; }
+        .pk small { opacity: .85; }
+        #pkBody, #dyBody, #stBody { text-align: left; }
+        .scr h3 { margin: 10px 0 4px; }
+        .gold { font-size: 20px; font-weight: 700; color: #ffd24a; }
+        .bst { display: flex; flex-wrap: wrap; gap: 6px; font-size: 26px; }
+        #goal { font-size: 12px; opacity: .9; margin-top: 4px; max-width: 62vw; text-shadow: 0 1px 3px #000; }
+        #combo { top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 800; color: #ffd24a; text-shadow: 0 1px 4px #000; pointer-events: none; }
+        #bflavor { font-size: 12px; opacity: .9; margin-top: 4px; font-style: italic; }
+        #tut { bottom: calc(175px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(440px, 94vw); box-sizing: border-box; display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,.88); border: 3px solid #fff; border-radius: 6px; padding: 12px 34px 12px 14px; font-size: 15px; line-height: 1.4; font-family: 'Courier New', monospace; cursor: pointer; z-index: 30; }
+        #tut[hidden] { display: none; }
+        #tutX { position: absolute; right: 6px; top: 2px; background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer; }
+        #tutFace { position: relative; flex: none; font-size: 40px; line-height: 1; width: 52px; text-align: center; }
+        #tutFace .bm { position: absolute; right: -4px; bottom: -6px; font-size: 22px; }
+        #tutFace.talk .cr { display: inline-block; animation: tutShake .16s infinite; }
+        #tutFace.talk .bm { animation: tutShake .1s infinite reverse; }
+        @keyframes tutShake { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-1px, 1px) rotate(-4deg); } 50% { transform: translate(1px, -1px) rotate(4deg); } 75% { transform: translate(-1px, -1px) rotate(-3deg); } 100% { transform: translate(1px, 1px) rotate(3deg); } }
+        #tutBody { flex: 1; min-width: 0; }
+        #tutNext { position: absolute; right: 10px; bottom: 4px; font-size: 12px; color: #ffd24a; animation: tutBlink 1s steps(2) infinite; }
+        @keyframes tutBlink { 50% { opacity: 0; } }
+        #ad { position: fixed; right: calc(8px + env(safe-area-inset-right)); bottom: 0; z-index: 60; width: min(340px, 94vw); display: flex; flex-direction: column; align-items: stretch; transform: translateY(115%); transition: transform .55s cubic-bezier(.2, 1.25, .4, 1); pointer-events: none; font-family: 'Courier New', monospace; }
+        #ad.in { transform: translateY(0); pointer-events: auto; }
+        #adBox { background: rgba(0,0,0,.92); border: 3px solid #fff; border-radius: 6px; padding: 12px 14px; margin-bottom: 46px; font-size: 15px; line-height: 1.4; }
+        #adCroc { position: absolute; right: -4px; bottom: -20px; font-size: 66px; line-height: 1; pointer-events: none; }
+        #adCroc .bm { position: absolute; left: -22px; bottom: 20px; font-size: 32px; }
+        #adCroc.talk .cr { display: inline-block; animation: tutShake .16s infinite; }
+        #adCroc.talk .bm { animation: tutShake .1s infinite reverse; }
+        #adSlot { margin-top: 10px; display: none; }
+        #adSlot.on { display: block; }
+        #adLbl { font-size: 10px; opacity: .5; margin-bottom: 3px; }
+        .adPh { width: 100%; max-width: 300px; aspect-ratio: 6 / 5; margin: 0 auto; box-sizing: border-box; border: 2px dashed #888; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #aaa; font-size: 13px; background: repeating-linear-gradient(45deg, #1a1a1a, #1a1a1a 10px, #222 10px, #222 20px); }
+        #adClose { display: none; margin-top: 10px; width: 100%; font: inherit; font-size: 14px; color: #fff; background: #333; border: 2px solid #fff; border-radius: 4px; padding: 8px; cursor: pointer; }
+        #adClose.on { display: block; }
+        #adClose:disabled { opacity: .55; cursor: default; }
+        #warn .alc { border: 2px solid #ffd24a; border-radius: 8px; padding: 10px 12px; }
+        /* ---------- промо: баннеры с персонажами, ссылки на соцсети, лента в игре ---------- */
+        .promo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; box-sizing: border-box; width: 100%; max-width: 300px; min-height: 190px; margin: 0 auto; padding: 14px 12px; border: 2px solid var(--pc, #ffd24a); border-radius: 8px; background: linear-gradient(color-mix(in srgb, var(--pc, #ffd24a) 22%, #000), #120505); animation: promoIn .4s backwards; }
+        .promo .pe { font-size: 52px; line-height: 1.1; letter-spacing: 2px; }
+        .promo.fam .pe { font-size: 40px; }
+        .promo .pt { font-size: 14px; line-height: 1.35; }
+        .promo .pb { display: inline-block; font-weight: 800; font-size: 14px; color: #3a1a00; text-decoration: none; background: linear-gradient(#ffe27a, #ffb400); border: 2px solid #5a2a00; border-radius: 6px; padding: 7px 16px; box-shadow: 0 3px 0 #5a2a00; }
+        .promo .pb:active { transform: translateY(2px); box-shadow: 0 1px 0 #5a2a00; }
+        .promo, #socRow { flex-shrink: 0; }
+        .promo.mini { min-height: 64px; flex-direction: row; width: min(320px, 86vw); max-width: none; text-align: left; padding: 8px 12px; gap: 10px; cursor: pointer; }
+        .promo.mini .pe { font-size: 30px; }
+        .promo.mini .pt { flex: 1; font-size: 13px; }
+        .promo.mini .pb { padding: 5px 10px; font-size: 12px; }
+        @keyframes promoIn { from { opacity: 0; transform: scale(.96); } }
+        #socRow { display: flex; gap: 8px; width: min(320px, 86vw); }
+        #socRow a { flex: 1; width: auto; font-size: 14px; padding: 10px 6px; text-align: center; text-decoration: none; }
+        #strip { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(152px + env(safe-area-inset-bottom)); width: min(300px, calc(100vw - 150px)); box-sizing: border-box; display: none; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; font-size: 11px; line-height: 1.25; color: #fff; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.35); border-radius: 14px; }
+        #strip.on { display: flex; animation: promoIn .4s backwards; }
+        #stripLink { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; color: #fff; text-decoration: none; }
+        #stripX { flex: none; font: inherit; font-size: 12px; line-height: 1; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.4); border-radius: 50%; width: 22px; height: 22px; padding: 0; cursor: pointer; }
+        #stripX:active { background: rgba(255,255,255,.3); }
+        #strip .se { font-size: 18px; }
+        #strip small { opacity: .6; margin-left: auto; font-size: 9px; }
+        #tutPt { position: fixed; z-index: 40; font-size: 30px; line-height: 1; pointer-events: none; text-shadow: 0 1px 4px #000; }
+        #tutPt[hidden] { display: none; }
+        #tutPt span { display: inline-block; animation: tutPoke .5s ease-in-out infinite alternate; }
+        @keyframes tutPoke { to { transform: translateX(7px); } }
+        #bag .fuse { border-color: #c9a0ff; }
+        /* режим «Снижение визуальных эффектов»: гасим и анимации обучения, рекламы и указателя */
+        .re #tutNext, .re #tutFace .cr, .re #tutFace .bm, .re #adCroc .cr, .re #adCroc .bm, .re #tutPt span, .re .logo svg { animation: none !important; }
+        /* на узких экранах полоска босса уходит вниз, чтобы не налезать на счёт, цель и кнопку «<» */
+        @media (max-width: 640px) { #bossbar { top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); } }
+        /* ---------- кнопки улучшений ---------- */
+        #shop button.sb { --c: #ffd24a; position: relative; overflow: hidden; display: block; width: 100%; padding: 6px 8px 10px 10px; text-align: left; border: 2px solid var(--c); border-radius: 12px;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--c) 26%, #1a0808), rgba(0,0,0,.6)); box-shadow: 0 3px 0 rgba(0,0,0,.5);
+            transition: transform .08s, filter .15s; }
+        #shop button.sb::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+        #bPow.sb { --c: #ff8a5c; } #bAuto.sb { --c: #6be585; } #bYield.sb { --c: #ffd24a; } #bArmor.sb { --c: #5cc8ff; } #bNG.sb { --c: #7CFF7C; font-weight: 800; padding-bottom: 6px; }
+        #shop button[hidden], #shop button.sb[hidden] { display: none !important; } /* иначе display:block у .sb перебивает hidden */
+        #shop button.sb:hover:not(:disabled) { transform: translateX(3px); filter: brightness(1.18); }
+        #shop button.sb:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.5); }
+        #shop button.sb:disabled { opacity: 1; filter: saturate(.4) brightness(.78); border-color: color-mix(in srgb, var(--c) 40%, #444); }
+        #shop button.sb.can { animation: sbGlow 1.8s ease-in-out infinite; }
+        #shop button.sb.pop { animation: sbPop .35s; }
+        @keyframes sbGlow { 50% { box-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 14px color-mix(in srgb, var(--c) 75%, transparent); } }
+        @keyframes sbPop { 40% { transform: scale(1.06); filter: brightness(1.5); } }
+        .sTop { display: flex; align-items: center; gap: 5px; line-height: 1.15; }
+        .sTop .ic { font-size: 16px; flex: none; }
+        .sTop b { flex: 1; min-width: 0; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sTop em { flex: none; font-style: normal; font-size: 10px; padding: 1px 5px; border-radius: 8px; background: rgba(0,0,0,.45); color: var(--c); }
+        .sMid { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-top: 4px; }
+        .sMid .dl { font-size: 11.5px; font-weight: 700; flex: 1 1 auto; }
+        .sMid .ar { color: var(--c); font-size: 9px; margin: 0 1px; }
+        .sMid .cs { flex: none; margin-left: auto; font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 9px; background: rgba(0,0,0,.5); color: #ffe27a; }
+        .sb .pb { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0,0,0,.5); }
+        .sb .pb i { display: block; height: 100%; background: var(--c); transition: width .3s; }
+        .re #shop button.sb { animation: none !important; transition: none; }
+        #dlg { z-index: 200; background: rgba(0,0,0,.82); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+        #dlg .panel { width: min(360px, 90vw); box-sizing: border-box; background: #2a0d0d; border: 2px solid #ffd24a; border-radius: 16px; padding: 18px 16px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+        #dlgText { white-space: pre-line; margin: 0 0 14px; line-height: 1.45; font-size: 15px; }
+    </style>
+</head>
+<body>
+<div id="ngv"></div><div id="bg"><svg id="bgS" viewBox="0 0 100 40" preserveAspectRatio="xMidYMin meet"></svg><svg id="bgG" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div>
+    <div class="ui" id="hud">
+        <div id="score">🍺 0</div>
+        <div id="lvl"></div>
+        <div id="bar"><div id="fill"></div></div>
+        <div id="goal"></div>
+    </div>
+    <div class="ui" id="hint" data-i="hint"></div>
+    <div class="ui" id="strip"><a id="stripLink" target="_blank" rel="noopener"></a><button id="stripX" aria-label="close">✕</button></div>
+    <div class="ui" id="banner"></div>
+    <div class="ui" id="bossbar"><div id="bname"></div><div id="bhp"><div id="bfill"></div></div><div id="bflavor"></div></div>
+    <div class="ui" id="combo"></div>
+    <div class="ui" id="tut" hidden><div id="tutFace"><span class="cr">🐊</span><span class="bm">🍺</span></div><div id="tutBody"><span id="tutTyped"></span><span id="tutRest" style="visibility:hidden"></span></div><span id="tutNext">▶</span><button id="tutX">✕</button></div>
+    <div id="tutPt" hidden><span>👈</span></div>
+    <div id="ad"><div id="adBox"><span id="adTyped"></span><span id="adRest" style="visibility:hidden"></span><div id="adSlot"><div id="adLbl">Реклама</div><div id="adContent"></div></div><button id="adClose" disabled></button></div><div id="adCroc"><span class="cr">🐊</span><span class="bm">🍺</span></div></div>
+    <button class="ui" id="bHide" title="Скрыть или показать улучшения">&lt;</button>
+    <div class="ui" id="shop">
+        <button id="bPow"></button>
+        <button id="bAuto"></button>
+        <button id="bYield"></button>
+        <button id="bArmor"></button>
+        <button id="bNG" hidden></button>
+    </div>
+    <div class="ui" id="catcher"><div id="cIcon">🛢️</div><div id="cBar"><div id="cFill"></div></div><div id="cTxt"></div></div>
+    <div class="ui" id="equip"><button id="bMenu">☰</button><div id="slots"></div><button id="bBag" title="Предметы (можно надеть 3)">🎒</button><button id="bOver" hidden></button><div id="bag" hidden></div></div>
+<div id="dim"></div>
+<div class="scr" id="warn">
+    <h2 data-i="warnTitle"></h2>
+    <p data-i="warnText"></p>
+    <p class="alc" data-i="warnAlc"></p>
+    <button class="mb" id="warnOk" data-i="warnBtn"></button>
+</div>
+<div class="scr" id="menu" hidden>
+    <div class="logo">
+        <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+            <path d="M30 40h52v58a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10z" fill="#ffb400" stroke="#6b3300" stroke-width="4"/>
+            <path d="M82 52h10a13 13 0 0 1 0 34H82" fill="none" stroke="#6b3300" stroke-width="6"/>
+            <rect x="39" y="52" width="7" height="42" rx="3.5" fill="#fff" opacity=".4"/>
+            <circle cx="62" cy="78" r="3" fill="#fff" opacity=".6"/><circle cx="70" cy="64" r="2.5" fill="#fff" opacity=".6"/><circle cx="58" cy="92" r="2" fill="#fff" opacity=".6"/>
+            <circle cx="38" cy="36" r="12" fill="#fff" stroke="#6b3300" stroke-width="3"/>
+            <circle cx="60" cy="28" r="15" fill="#fff" stroke="#6b3300" stroke-width="3"/>
+            <circle cx="80" cy="36" r="12" fill="#fff" stroke="#6b3300" stroke-width="3"/>
+            <rect x="32" y="38" width="48" height="8" fill="#fff"/>
+        </svg>
+        <div class="ltitle" data-i="logo"></div>
+        <div class="lsub">🐊🏍️💥🦐</div>
+    </div>
+    <div id="mInfo"></div>
+    <div class="small" id="mSeason"></div>
+    <button class="mb" id="mCont" data-i="mCont"></button>
+    <button class="mb" id="mNew" data-i="mNew"></button>
+    <button class="mb" id="mDaily" data-i="mDaily"></button>
+    <button class="mb" id="mPerks" data-i="mPerks"></button>
+    <button class="mb" id="mStats" data-i="mStats"></button>
+    <button class="mb" id="mSet" data-i="mSet"></button>
+    <div class="mrow">
+        <button class="mb" id="mExp" data-i="mExp"></button>
+        <button class="mb" id="mImp" data-i="mImp"></button>
+    </div>
+    <input type="file" id="fImp" accept=".json,application/json" hidden>
+    <a class="mb" id="mDon" data-i="mDon" target="_blank" rel="noopener"></a>
+    <div class="promo mini" id="menuPromo"></div>
+    <div id="socRow"><a class="mb" id="mYt" target="_blank" rel="noopener"></a><a class="mb" id="mIg" target="_blank" rel="noopener"></a></div>
+    <p class="small" data-i="warnShort"></p>
+</div>
+<div class="scr" id="settings" hidden>
+    <h2 data-i="mSet"></h2>
+    <div class="card">
+        <label class="row"><span data-i="sLang"></span><select id="cLang"><option value="ru">Русский</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
+        <label class="row"><span data-i="sEcon"></span><select id="cEcon"><option value="0" data-i="econ0"></option><option value="1" data-i="econ1"></option><option value="2" data-i="econ2"></option></select></label>
+    </div>
+    <div class="card">
+        <label class="row"><span data-i="sBright"></span><span class="sl"><input type="range" id="cBright" min="40" max="100"><b id="vBright"></b></span></label>
+        <label class="row"><span data-i="sMusic"></span><span class="sl"><input type="range" id="cMusic" min="0" max="100"><b id="vMusic"></b></span></label>
+        <label class="row"><span data-i="sSfx"></span><span class="sl"><input type="range" id="cSfx" min="0" max="100"><b id="vSfx"></b></span></label>
+        <label class="row"><span data-i="sBoom"></span><input type="checkbox" class="sw" id="cBoom"></label>
+        <label class="row"><span data-i="sFx"></span><span class="sl"><input type="range" id="cFx" min="0" max="60" step="1"><b id="vFx"></b></span></label>
+        <div class="small" data-i="sFxNote" style="text-align:left;margin:2px 0 6px"></div>
+        <label class="row"><span data-i="sMute"></span><input type="checkbox" class="sw" id="cMute"></label>
+    </div>
+    <div class="card">
+        <label class="row"><span data-i="sReduce"></span><input type="checkbox" class="sw" id="cRe"></label>
+    </div>
+    <div class="card" id="keysCard" style="white-space: pre-line; font-size: 13px; line-height: 1.55; text-align: left"></div>
+    <button class="mb" id="cTut" data-i="sTut"></button>
+    <button class="mb danger" id="cDel" data-i="sDel"></button>
+    <button class="mb" id="sBack" data-i="back"></button>
+</div>
+<div class="scr" id="stats" hidden>
+    <h2 data-i="mStats"></h2>
+    <div id="stBody"></div>
+    <button class="mb" id="tBack" data-i="back"></button>
+</div>
+<div class="scr" id="perks" hidden>
+    <h2 data-i="mPerks"></h2>
+    <div class="panel" id="pkBody"></div>
+    <button class="mb" id="pBack" data-i="back"></button>
+</div>
+<div class="scr" id="daily" hidden>
+    <h2 data-i="mDaily"></h2>
+    <div class="panel" id="dyBody"></div>
+    <button class="mb" id="dBack" data-i="back"></button>
+</div>
+<div class="scr" id="dlg" hidden>
+    <div class="panel">
+        <p id="dlgText"></p>
+        <div class="mrow"><button class="mb" id="dlgNo"></button><button class="mb danger" id="dlgYes"></button></div>
+    </div>
+</div>
+<script>
+const DONATE_URL = 'https://www.donationalerts.com/r/nikoch_07'; // TODO: впиши свою ссылку DonationAlerts
+const FIRST = [
+    ['Подвал', 'rgb(146,0,0)'], ['Гараж', 'rgb(110,20,60)'], ['Трасса', 'rgb(60,25,110)'],
+    ['Апокалипсис', 'rgb(45,12,0)'], ['Космос', 'rgb(8,10,60)']
+];
+const POOL = ['Болото', 'Пустыня', 'Вулкан', 'Метро', 'Свалка', 'Небоскрёб', 'Джунгли', 'Арктика',
+    'Аэропорт', 'Завод', 'Бездна', 'Луна', 'Катакомбы', 'Мегаполис', 'Остров', 'Радуга'];
+const BOOMS   = ['💥', '🔥', '☄️', '🌋', '🎆', '🧨', '💣', '⚡', '🌪️', '🌟', '🎇'];
+const RIDERS  = [['🏍️', '🐊'], ['🛵', '🦎'], ['🏎️', '🐢'], ['🚜', '🦖'], ['🏍️', '🐲'], ['🚲', '🐸'],
+    ['🚓', '🐍'], ['🛴', '🦔'], ['🚌', '🦍'], ['🚒', '🐗'], ['🚁', '🦅'], ['🛸', '👽']];
+const FALLERS = [['🦐', '🧥'], ['🦞', '🕶️'], ['🦀', '🎩'], ['🐙', '🧢'], ['🦑', '🧣'], ['🐟', '🧤'],
+    ['🐡', '🎒'], ['🐠', '🎧'], ['🦈', '👑'], ['🦭', '🥽'], ['🐌', '🧥']];
+const BOSSES = [['🐊', ['Мегакрокодил', 'Mega Crocodile', 'Méga-crocodile', 'Mega-Krokodil']], ['🦐', ['Император-креветка', 'Shrimp Emperor', 'Empereur crevette', 'Garnelenkaiser']], ['🐉', ['Пивной дракон', 'Beer Dragon', 'Dragon de bière', 'Bierdrache']], ['🦑', ['Кракен', 'Kraken', 'Kraken', 'Kraken']], ['👹', ['Огр-байкер', 'Ogre Biker', 'Ogre motard', 'Ogerbiker']],
+    ['🦍', ['Горилла-вышибала', 'Bouncer Gorilla', 'Gorille videur', 'Türsteher-Gorilla']], ['🤖', ['Робот-бармен', 'Robo-Bartender', 'Robot barman', 'Barkeeper-Roboter']],
+    ['🧛', ['Граф Хмель', 'Count Hops', 'Comte Houblon', 'Graf Hopfen']], ['😈', ['Демон похмелья', 'Hangover Demon', 'Démon de la gueule de bois', 'Kater-Dämon']]];
+const BOSS_EVERY = 15;
+const NG_LV = BOSSES.length * BOSS_EVERY + 1; /* Новая игра+ открывается, когда побеждены все боссы */
+
+const freshS = () => ({ beers: 0, total: 0, power: 1, auto: 0, bossDone: 0, catYield: 0, catArmor: 0, ng: 0, items: [], equip: [], hideShop: false, gold: 0, perks: {}, cnt: {}, ilv: {}, seen: {}, bst: {}, last: 0, tut: 0, daily: { day: '', streak: 0, claimed: false, q: [] },
+    st: { booms: 0, bosses: 0, beer: 0, shrimp: 0, time: 0 }, ach: [] });
+let S = freshS();
+try { Object.assign(S, JSON.parse(localStorage.getItem('croc-save') || '{}')); } catch (e) {}
+S.st = Object.assign(freshS().st, S.st);
+if (!Array.isArray(S.ach)) S.ach = [];
+['perks', 'cnt', 'ilv', 'seen', 'bst'].forEach(k => { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
+if (!S.daily || typeof S.daily !== 'object') S.daily = freshS().daily;
+if (S.st.booms > 50 && !S.tut) S.tut = 99;
+let AWAY = S.last ? Math.max(0, (Date.now() - S.last) / 1000) : 0;
+const save = () => { try { S.last = Date.now(); localStorage.setItem('croc-save', JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (arr, lv) => { const k = Math.min(arr.length, lv); return arr[Math.floor(Math.random() * k)]; };
+
+/* ---------- Настройки, языки, звук ---------- */
+const LANGS = ['ru', 'en', 'fr', 'de'];
+let CFG = { lang: 'ru', bright: 100, music: 50, sfx: 70, mute: false, boom: true, econ: 1, fx: 32,
+    reduced: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) };
+try { Object.assign(CFG, JSON.parse(localStorage.getItem('croc-cfg') || '{}')); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem('croc-cfg', JSON.stringify(CFG)); } catch (e) {} };
+const LI = () => Math.max(0, LANGS.indexOf(CFG.lang));
+let RE = CFG.reduced;
+let paused = true;
+const ECON = () => [0.6, 1, 1.7][CFG.econ] || 1;
+
+const T = {
+    warnTitle: ['⚠️ Предупреждение', '⚠️ Warning', '⚠️ Avertissement', '⚠️ Warnung'],
+    warnText: ['В игре есть частые вспышки, взрывы и быстро движущиеся изображения. Они могут вызвать приступ у людей со светочувствительной эпилепсией. Если у вас или ваших близких бывали приступы, включите «Снижение визуальных эффектов» в настройках или не играйте. При головокружении, дрожи или потере сознания немедленно прекратите игру и обратитесь к врачу.',
+        'This game contains frequent flashes, explosions and fast-moving images that may trigger seizures in people with photosensitive epilepsy. If you or your family have a history of seizures, enable “Reduced visual effects” in Settings or do not play. If you feel dizzy, shaky or faint, stop playing immediately and see a doctor.',
+        'Ce jeu contient des flashs fréquents, des explosions et des images rapides pouvant provoquer des crises chez les personnes atteintes d’épilepsie photosensible. En cas d’antécédents, activez « Effets visuels réduits » dans les paramètres ou ne jouez pas. En cas de vertige, de tremblements ou de malaise, arrêtez immédiatement et consultez un médecin.',
+        'Dieses Spiel enthält häufige Blitze, Explosionen und schnelle Bilder, die bei lichtempfindlicher Epilepsie Anfälle auslösen können. Bei Anfällen in der Vorgeschichte aktiviere „Reduzierte visuelle Effekte“ in den Einstellungen oder spiele nicht. Bei Schwindel, Zittern oder Ohnmacht sofort aufhören und einen Arzt aufsuchen.'],
+    warnAlc: ['🔞 18+ · В игре есть юмористические упоминания и изображения пива и алкоголя. Она не призывает употреблять алкоголь и предназначена для лиц, достигших 18 лет (или возраста, с которого в вашей стране разрешён алкоголь). Чрезмерное употребление алкоголя вредит вашему здоровью. Не употребляйте алкоголь за рулём, во время беременности и при приёме лекарств. Если вам трудно контролировать употребление, обратитесь к врачу.',
+        '🔞 18+ · This game contains humorous references to and images of beer and alcohol. It does not encourage drinking and is intended for players aged 18+ (or the legal drinking age in your country). Excessive alcohol consumption is harmful to your health. Do not drink and drive, during pregnancy, or while taking medication. If you find it hard to control your drinking, please talk to a doctor.',
+        '🔞 18+ · Ce jeu contient des références et des images humoristiques à la bière et à l’alcool. Il n’encourage pas la consommation d’alcool et s’adresse aux joueurs de 18 ans et plus (ou à l’âge légal de votre pays). L’abus d’alcool est dangereux pour la santé. Ne buvez pas au volant, pendant la grossesse ou sous traitement médicamenteux. Si vous avez du mal à contrôler votre consommation, parlez-en à un médecin.',
+        '🔞 18+ · Dieses Spiel enthält humorvolle Darstellungen von Bier und Alkohol. Es fordert nicht zum Trinken auf und ist für Spieler ab 18 Jahren (oder dem gesetzlichen Mindestalter Ihres Landes) gedacht. Übermäßiger Alkoholkonsum gefährdet Ihre Gesundheit. Trinken Sie nicht am Steuer, in der Schwangerschaft oder bei Medikamenteneinnahme. Wenn es Ihnen schwerfällt, Ihren Konsum zu kontrollieren, sprechen Sie mit einem Arzt.'],
+    warnBtn: ['Понятно, продолжить', 'I understand', 'J’ai compris', 'Verstanden'],
+    warnShort: ['⚠️ В игре есть вспышки (можно включить «Снижение визуальных эффектов» в настройках). 🔞 18+: игра упоминает алкоголь. Чрезмерное употребление алкоголя вредит здоровью.', '⚠️ Flashing effects (enable “Reduced visual effects” in Settings if needed). 🔞 18+: the game references alcohol. Excessive drinking is harmful to your health.', '⚠️ Effets lumineux (activez « Effets visuels réduits » dans les paramètres si besoin). 🔞 18+ : le jeu évoque l’alcool. L’abus d’alcool est dangereux pour la santé.', '⚠️ Blitzeffekte (bei Bedarf „Reduzierte visuelle Effekte“ in den Einstellungen aktivieren). 🔞 18+: Das Spiel erwähnt Alkohol. Übermäßiger Alkoholkonsum gefährdet die Gesundheit.'],
+    mCont: ['Продолжить Beer Brawl', 'Continue Beer Brawl', 'Continuer Beer Brawl', 'Beer Brawl fortsetzen'],
+    mNew: ['Новая игра', 'New game', 'Nouvelle partie', 'Neues Spiel'],
+    mSet: ['Настройки', 'Settings', 'Paramètres', 'Einstellungen'],
+    mStats: ['Статистика и достижения', 'Stats & achievements', 'Stats et succès', 'Statistik & Erfolge'],
+    mDon: ['❤️ Поддержать разработчика', '❤️ Support the developer', '❤️ Soutenir le développeur', '❤️ Entwickler unterstützen'],
+    mInfo: ['Уровень {0} · 🍺 {1} · прогресс {2}%', 'Level {0} · 🍺 {1} · progress {2}%', 'Niveau {0} · 🍺 {1} · progression {2} %', 'Level {0} · 🍺 {1} · Fortschritt {2} %'],
+    mNoSave: ['Сохранения нет', 'No save yet', 'Aucune sauvegarde', 'Kein Spielstand'],
+    yes: ['Да', 'Yes', 'Oui', 'Ja'],
+    no: ['Отмена', 'Cancel', 'Annuler', 'Abbrechen'],
+    back: ['Назад', 'Back', 'Retour', 'Zurück'],
+    sLang: ['Язык', 'Language', 'Langue', 'Sprache'],
+    sBright: ['Яркость', 'Brightness', 'Luminosité', 'Helligkeit'],
+    sMusic: ['Музыка', 'Music', 'Musique', 'Musik'],
+    sSfx: ['Звуковые эффекты', 'Sound effects', 'Effets sonores', 'Soundeffekte'],
+    mPerks: ['🌳 Древо навыков', '🌳 Skill tree'],
+    mDaily: ['🎁 Ежедневное', '🎁 Daily'],
+    sTut: ['Показать обучение снова', 'Show tutorial again'],
+    wave: ['Волна {0}/{1}!', 'Wave {0}/{1}!'],
+    sBoom: ['Звук взрывов', 'Explosion sound', 'Son des explosions', 'Explosionsgeräusch'],
+    sFx: ['Взрывов автоподрыва на экране', 'Auto-blast explosions shown', 'Explosions d’auto-explosion affichées', 'Angezeigte Auto-Sprengungen'],
+    sFxNote: ['Меняет только картинку (взрывов в секунду). Пиво считается по реальной скорости автоподрыва. Если игра тормозит, уменьши.', 'Only changes the visuals (explosions per second). Beer is counted at the real auto-blast rate. Lower it if the game lags.', 'Ne change que l’affichage (explosions par seconde). La bière est comptée au vrai rythme. Baisse-le si le jeu rame.', 'Ändert nur die Optik (Explosionen pro Sekunde). Das Bier wird mit der echten Rate gezählt. Senke den Wert, wenn das Spiel ruckelt.'],
+    logo: ['BEER BRAWL', 'BEER BRAWL', 'BEER BRAWL', 'BEER BRAWL'],
+    mExp: ['⬇ Скачать сохранение', '⬇ Download save', '⬇ Télécharger la sauvegarde', '⬇ Spielstand herunterladen'],
+    mImp: ['⬆ Загрузить сохранение', '⬆ Load save', '⬆ Charger une sauvegarde', '⬆ Spielstand laden'],
+    cImp: ['Загрузить сохранение из файла? Текущий прогресс будет заменён.', 'Load the save from file? Your current progress will be replaced.', 'Charger la sauvegarde ? Votre progression actuelle sera remplacée.', 'Spielstand aus Datei laden? Der aktuelle Fortschritt wird ersetzt.'],
+    impOk: ['Сохранение загружено', 'Save loaded', 'Sauvegarde chargée', 'Spielstand geladen'],
+    impBad: ['Не удалось прочитать файл сохранения', 'Could not read the save file', 'Impossible de lire le fichier', 'Datei konnte nicht gelesen werden'],
+    sMute: ['Выключить весь звук', 'Mute all sound', 'Couper tout le son', 'Ton komplett aus'],
+    sReduce: ['Снижение визуальных эффектов (для эпилептиков)', 'Reduced visual effects (for epilepsy)', 'Effets visuels réduits (épilepsie)', 'Reduzierte visuelle Effekte (Epilepsie)'],
+    sEcon: ['Сложность экономики', 'Economy difficulty', 'Difficulté de l’économie', 'Wirtschaft: Schwierigkeit'],
+    econ0: ['Легко', 'Easy', 'Facile', 'Leicht'], econ1: ['Обычно', 'Normal', 'Normal', 'Normal'], econ2: ['Сложно', 'Hard', 'Difficile', 'Schwer'],
+    sDel: ['Удалить сохранение', 'Delete save', 'Supprimer la sauvegarde', 'Spielstand löschen'],
+    cNew: ['Начать новую игру? Текущее сохранение будет перезаписано.', 'Start a new game? Your current save will be overwritten.', 'Commencer une nouvelle partie ? La sauvegarde actuelle sera écrasée.', 'Neues Spiel starten? Der aktuelle Spielstand wird überschrieben.'],
+    cDel: ['Удалить сохранение? Это нельзя отменить.', 'Delete the save? This cannot be undone.', 'Supprimer la sauvegarde ? Action irréversible.', 'Spielstand löschen? Das kann nicht rückgängig gemacht werden.'],
+    hint: ['Тапай по экрану. Ловя креветок, получаешь бонус', 'Tap the screen. Catch the shrimp for a bonus', 'Touchez l’écran. Attrapez les crevettes pour un bonus', 'Tippe auf den Bildschirm. Fang die Garnelen für einen Bonus'],
+    level: ['Уровень {0}', 'Level {0}', 'Niveau {0}', 'Level {0}'],
+    toNext: ['до следующего {0}', 'next in {0}', 'suivant dans {0}', 'nächstes in {0}'],
+    beatBoss: ['Победи босса!', 'Defeat the boss!', 'Battez le boss !', 'Besiege den Boss!'],
+    bPow: ['Сила взрыва: {0} → {1}', 'Blast power: {0} → {1}', 'Puissance : {0} → {1}', 'Explosionskraft: {0} → {1}'],
+    bAuto: ['Автоподрыв: {0} → {1}/с', 'Auto-blast: {0} → {1}/s', 'Auto-explosion : {0} → {1}/s', 'Auto-Sprengung: {0} → {1}/s'],
+    bYield: ['Приёмник: {0} → {1} за кружку', 'Catcher: {0} → {1} per mug', 'Récepteur : {0} → {1} par chope', 'Fänger: {0} → {1} pro Humpen'],
+    bArmor: ['Прочность: {0} → {1}', 'Durability: {0} → {1}', 'Solidité : {0} → {1}', 'Haltbarkeit: {0} → {1}'],
+    upg: ['Улучшить 🍺 {0}', 'Upgrade 🍺 {0}', 'Améliorer 🍺 {0}', 'Verbessern 🍺 {0}'],
+    bNG: ['Новая игра+ (+{0})', 'New Game+ (+{0})', 'Nouvelle partie+ (+{0})', 'Neues Spiel+ (+{0})'],
+    ngConfirm: ['Начать Новую игру+ (+{0})?\nСбросятся очки, уровни и улучшения приёмника. Останутся сила взрыва, автоподрыв и предметы, они станут сильнее. Боссы станут намного сильнее: гораздо больше здоровья и урона, атаки чаще и парами, всегда с усилением. Появится кнопка «Перегон»: ×3 к взрывам на 10 с. Иногда будет случаться событие «Протухшая партия»: 20 секунд зелёные кружки 🤢 бьют по бочке, их надо сбивать.',
+        'Start New Game+ (+{0})?\nPoints, levels and catcher upgrades reset. Blast power, auto-blast and items stay and get stronger. Bosses get far stronger: much more health and damage, faster attacks in pairs, always boosted. An “Overdrive” button appears: ×3 blasts for 10 s. Sometimes a “Spoiled batch” event happens: for 20 s the green mugs 🤢 hurt the barrel, so tap them.',
+        'Commencer la Nouvelle partie+ (+{0}) ?\nPoints, niveaux et améliorations du récepteur sont réinitialisés. Puissance, auto-explosion et objets restent et se renforcent. Les boss ont plus de vie et de dégâts.',
+        'Neues Spiel+ (+{0}) starten?\nPunkte, Level und Fänger-Upgrades werden zurückgesetzt. Explosionskraft, Auto-Sprengung und Gegenstände bleiben und werden stärker. Bosse bekommen mehr Leben und Schaden.'],
+    ngDone: ['Новая игра+ {0}!', 'New Game+ {0}!', 'Nouvelle partie+ {0} !', 'Neues Spiel+ {0}!'],
+    catOk: ['Пивоприёмник {0}/{1}', 'Beer catcher {0}/{1}', 'Récepteur {0}/{1}', 'Bierfänger {0}/{1}'],
+    catFix: ['Чинится: {0} с', 'Repairing: {0} s', 'Réparation : {0} s', 'Reparatur: {0} s'],
+    bossIs: ['БОСС: {0}', 'BOSS: {0}', 'BOSS : {0}', 'BOSS: {0}'],
+    angry: ['Босс злится!', 'The boss is angry!', 'Le boss s’énerve !', 'Der Boss wird wütend!'],
+    rage: ['БЕШЕНСТВО!', 'RAGE!', 'FUREUR !', 'WUT!'],
+    defeated: ['Босс повержен! +{0} 🍺', 'Boss defeated! +{0} 🍺', 'Boss vaincu ! +{0} 🍺', 'Boss besiegt! +{0} 🍺'],
+    newItem: ['Новый предмет: {0} {1}', 'New item: {0} {1}', 'Nouvel objet : {0} {1}', 'Neuer Gegenstand: {0} {1}'],
+    dup: ['Дубликат: {0} → бонус пива', 'Duplicate: {0} → beer bonus', 'Doublon : {0} → bonus de bière', 'Duplikat: {0} → Bierbonus'],
+    max3: ['Можно надеть только 3 предмета', 'Only 3 items can be equipped', 'Seulement 3 objets équipables', 'Nur 3 Gegenstände ausrüstbar'],
+    bagEmpty: ['Пока пусто. Предметы падают с боссов.', 'Empty. Items drop from bosses.', 'Vide. Les objets viennent des boss.', 'Leer. Gegenstände droppen von Bossen.'],
+    bagTip: ['Предметы (можно надеть 3)', 'Items (equip up to 3)', 'Objets (3 max)', 'Gegenstände (max. 3)'],
+    hideTip: ['Скрыть или показать улучшения', 'Hide/show upgrades', 'Masquer/afficher les améliorations', 'Upgrades aus-/einblenden'],
+    s: ['с', 's', 's', 's'],
+    stBooms: ['Взрывов', 'Explosions', 'Explosions', 'Explosionen'], stBosses: ['Боссов побеждено', 'Bosses defeated', 'Boss vaincus', 'Bosse besiegt'],
+    stBeer: ['Пива заработано', 'Beer earned', 'Bière gagnée', 'Bier verdient'], stShrimp: ['Креветок поймано', 'Shrimp caught', 'Crevettes attrapées', 'Garnelen gefangen'],
+    stTime: ['Время игры', 'Play time', 'Temps de jeu', 'Spielzeit'], stAch: ['Достижения', 'Achievements', 'Succès', 'Erfolge'],
+    ach: ['Достижение: {0}', 'Achievement: {0}', 'Succès : {0}', 'Erfolg: {0}'],
+    evRain: ['Шквал креветок!', 'Shrimp storm!', 'Tempête de crevettes !', 'Garnelensturm!'],
+    evGold: ['Золотой крокодил! Лови!', 'Golden croc! Catch it!', 'Crocodile doré ! Attrapez-le !', 'Goldkrokodil! Fang ihn!'],
+    tipPow: ['Больше пива за взрыв и больше урона по боссам', 'More beer per blast and more boss damage', 'Plus de bière par explosion et de dégâts aux boss', 'Mehr Bier pro Explosion und mehr Bossschaden'],
+    tipAuto: ['Взрывы происходят сами', 'Blasts happen automatically', 'Les explosions se déclenchent seules', 'Explosionen passieren automatisch'],
+    tipYield: ['Больше очков за каждую пойманную кружку', 'More points per caught mug', 'Plus de points par chope', 'Mehr Punkte pro Humpen'],
+    tipArmor: ['Больше прочности и быстрее ремонт приёмника', 'More durability and faster repairs', 'Plus de solidité, réparations plus rapides', 'Mehr Haltbarkeit, schnellere Reparatur']
+};
+const t = (k, ...a) => (T[k][LI()] || T[k][1] || T[k][0]).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const lvTitle = n => t('level', n) + (CFG.lang === 'ru' ? ': ' + lvName(n) : '');
+const STATN = {
+    hp: ['Прочность приёмника', 'Catcher durability', 'Solidité du récepteur', 'Haltbarkeit des Fängers'],
+    mug: ['Пиво с кружки', 'Beer per mug', 'Bière par chope', 'Bier pro Humpen'],
+    pow: ['Сила взрыва', 'Blast power', 'Puissance', 'Explosionskraft'],
+    rep: ['Скорость ремонта', 'Repair speed', 'Vitesse de réparation', 'Reparaturtempo'],
+    dmg: ['Получаемый урон', 'Damage taken', 'Dégâts subis', 'Erlittener Schaden'],
+    auto: ['Автоподрыв', 'Auto-blast', 'Auto-explosion', 'Auto-Sprengung'],
+    all: ['Все награды', 'All rewards', 'Toutes les récompenses', 'Alle Belohnungen']
+};
+const ACH = [
+    { id: 'boom100',  n: ['Первая сотня взрывов', 'First 100 blasts', '100 explosions', 'Erste 100 Explosionen'], ok: () => S.st.booms >= 100 },
+    { id: 'boom1000', n: ['Тысяча взрывов', '1000 blasts', '1000 explosions', '1000 Explosionen'], ok: () => S.st.booms >= 1000 },
+    { id: 'boss1',    n: ['Первый босс', 'First boss', 'Premier boss', 'Erster Boss'], ok: () => S.st.bosses >= 1 },
+    { id: 'boss5',    n: ['Пять боссов', 'Five bosses', 'Cinq boss', 'Fünf Bosse'], ok: () => S.st.bosses >= 5 },
+    { id: 'shrimp50', n: ['50 креветок', '50 shrimp', '50 crevettes', '50 Garnelen'], ok: () => S.st.shrimp >= 50 },
+    { id: 'beer10k',  n: ['10 000 пива', '10,000 beer', '10 000 bières', '10.000 Bier'], ok: () => S.st.beer >= 10000 },
+    { id: 'level30',  n: ['Уровень 30', 'Level 30', 'Niveau 30', 'Level 30'], ok: () => rawLevel() >= 30 },
+    { id: 'items3',   n: ['Коллекционер', 'Collector', 'Collectionneur', 'Sammler'], ok: () => S.items.length >= 3 },
+    { id: 'ng1',      n: ['Новая игра+', 'New Game+', 'Nouvelle partie+', 'Neues Spiel+'], ok: () => S.ng >= 1 },
+    { id: 'time30',   n: ['Полчаса за пивом', '30 minutes brewing', '30 minutes de brasserie', '30 Minuten Bier'], ok: () => S.st.time >= 1800 },
+    { id: 'over9000', n: ['Это больше 9000!', 'It’s over 9000!'], ok: () => blast() > 9000 },
+    { id: 'determ',   n: ['Ты наполняешься решимостью', 'You are filled with determination'], ok: () => S.st.bosses >= 3 }
+];
+
+const ACH_HOW = {
+    boom100: ['Сделай 100 взрывов (тапы и автоподрыв)', 'Make 100 blasts (taps and auto-blast)'],
+    boom1000: ['Сделай 1000 взрывов', 'Make 1000 blasts'],
+    boss1: ['Победи 1 босса (он приходит каждые 15 уровней)', 'Defeat 1 boss (one arrives every 15 levels)'],
+    boss5: ['Победи 5 боссов', 'Defeat 5 bosses'],
+    shrimp50: ['Тапни 50 падающих зверей', 'Tap 50 falling critters'],
+    beer10k: ['Заработай 10 000 пива за всё время', 'Earn 10,000 beer in total'],
+    level30: ['Достигни 30 уровня', 'Reach level 30'],
+    items3: ['Собери 3 разных предмета (падают с боссов)', 'Collect 3 different items (dropped by bosses)'],
+    ng1: ['Начни Новую игру+ (кнопка открывается после победы над всеми 9 боссами)', 'Start New Game+ (unlocks after you beat all 9 bosses)'],
+    time30: ['Проведи в игре 30 минут (на паузе время не идёт)', 'Play for 30 minutes (paused time does not count)'],
+    over9000: ['Подними силу взрыва выше 9000', 'Raise blast power above 9000'],
+    determ: ['Победи 3 боссов', 'Defeat 3 bosses']
+};
+
+/* звук: всё синтезируется, внешних файлов нет */
+let AC = null, mG, sG, nbuf, lastBoom = 0, mNext = 0, mStep = 0;
+function audioInit() {
+    if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    mG = AC.createGain(); sG = AC.createGain(); mG.connect(AC.destination); sG.connect(AC.destination);
+    nbuf = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate);
+    const d = nbuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    applyVol();
+    musicLoop();
+}
+function applyVol() {
+    if (!AC) return;
+    const m = CFG.mute ? 0 : 1;
+    mG.gain.value = m * CFG.music / 100 * 0.22;
+    sG.gain.value = m * CFG.sfx / 100 * 0.6;
+}
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function tone(f, at0, d, type, v, dest) {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, at0); g.gain.exponentialRampToValueAtTime(0.001, at0 + d);
+    o.connect(g); g.connect(dest); o.start(at0); o.stop(at0 + d + 0.02);
+}
+function noise(at0, d, v, dest, f0, f1) {
+    const src = AC.createBufferSource(); src.buffer = nbuf;
+    const fl = AC.createBiquadFilter(); fl.type = 'lowpass';
+    fl.frequency.setValueAtTime(f0, at0); fl.frequency.exponentialRampToValueAtTime(f1, at0 + d);
+    const g = AC.createGain(); g.gain.setValueAtTime(v, at0); g.gain.exponentialRampToValueAtTime(0.001, at0 + d);
+    src.connect(fl); fl.connect(g); g.connect(dest); src.start(at0); src.stop(at0 + d);
+}
+function sfx(k) {
+    if (!AC || CFG.mute || AC.state !== 'running') return;
+    const at0 = AC.currentTime, now = performance.now();
+    if (k === 'boom') { if (!CFG.boom || now - lastBoom < 120) return; lastBoom = now; noise(at0, .3, .35, sG, 1400, 80); tone(80, at0, .22, 'sine', .25, sG); }
+    else if (k === 'buy') { tone(660, at0, .1, 'square', .25, sG); tone(990, at0 + .08, .15, 'square', .25, sG); }
+    else if (k === 'pop') tone(880, at0, .08, 'triangle', .35, sG);
+    else if (k === 'blip') tone(190 + Math.random() * 60, at0, .05, 'square', .07, sG);
+    else if (k === 'win' || k === 'ach') [523, 659, 784, 1047].forEach((f, i) => tone(f, at0 + i * .12, .25, 'square', .25, sG));
+}
+function musicLoop() {
+    const ROOT = [45, 43, 41, 40], ARP = [0, 3, 7, 12, 7, 3, 7, 10];
+    const FR = [45, 45, 48, 43], MEL = [0, 3, 7, 10, 12, 10, 7, 3, 0, 3, 7, 12, 15, 12, 7, 3];
+    setInterval(() => {
+        if (!AC || AC.state !== 'running') return;
+        if (!mNext || mNext < AC.currentTime) mNext = AC.currentTime + 0.05;
+        const fight = !!boss && !paused;
+        while (mNext < AC.currentTime + 0.4) {
+            if (fight) {
+                const r = FR[(mStep >> 4) % 4];
+                tone(hz(r - 12), mNext, .1, 'sawtooth', .22, mG);
+                tone(hz(r + 12 + MEL[mStep % 16]), mNext, .11, 'square', .1, mG);
+                if (mStep % 4 === 0) tone(60, mNext, .14, 'sine', .8, mG);
+                if (mStep % 4 === 2) noise(mNext, .08, .25, mG, 6000, 1500);
+                mNext += .14;
+            } else {
+                const r = ROOT[(mStep >> 4) % 4];
+                if (mStep % 2 === 0) tone(hz(r), mNext, .2, 'triangle', .5, mG);
+                tone(hz(r + 24 + ARP[mStep % 8]), mNext, .12, 'square', .09, mG);
+                if (mStep % 4 === 2) noise(mNext, .06, .12, mG, 8000, 4000);
+                mNext += .2;
+            }
+            mStep++;
+        }
+    }, 120);
+}
+['click', 'touchend', 'keydown'].forEach(ev => addEventListener(ev, audioInit));
+
+/* ---------- Новое: навыки, сезоны, комбо, цели ---------- */
+const tx = a => a[LI()] !== undefined ? a[LI()] : (a[1] !== undefined ? a[1] : a[0]);
+const PERKS = [
+    { id: 'crit',   b: 0, e: '💥', max: 5, n: ['Критический взрыв', 'Critical blast'],   d: ['Шанс ×3 к взрыву +4% за ур.', 'Chance of ×3 blast +4% per lvl'] },
+    { id: 'blastP', b: 0, e: '🧨', max: 5, n: ['Мощь взрыва', 'Blast might'],            d: ['Сила взрыва +8% за ур.', 'Blast power +8% per lvl'] },
+    { id: 'comboP', b: 0, e: '🔥', max: 5, n: ['Мастер комбо', 'Combo master'],           d: ['Комбо растёт на 25% быстрее за ур.', 'Combo grows 25% faster per lvl'] },
+    { id: 'mugP',   b: 1, e: '🍺', max: 5, n: ['Жадный приёмник', 'Greedy catcher'],      d: ['Пиво с кружки +10% за ур.', 'Beer per mug +10% per lvl'] },
+    { id: 'toughP', b: 1, e: '🪖', max: 5, n: ['Крепкая бочка', 'Sturdy barrel'],         d: ['Прочность +10% за ур.', 'Durability +10% per lvl'] },
+    { id: 'fixP',   b: 1, e: '🔧', max: 5, n: ['Быстрый ремонт', 'Quick repairs'],        d: ['Ремонт на 8% быстрее за ур.', 'Repairs 8% faster per lvl'] },
+    { id: 'bossP',  b: 2, e: '⚔️', max: 5, n: ['Убийца боссов', 'Boss slayer'],           d: ['Урон по боссам +10% за ур.', 'Boss damage +10% per lvl'] },
+    { id: 'luckP',  b: 2, e: '🍀', max: 5, n: ['Удача', 'Luck'],                          d: ['Шанс редкого предмета +3% за ур.', 'Rare item chance +3% per lvl'] },
+    { id: 'offP',   b: 2, e: '🌙', max: 5, n: ['Ночная смена', 'Night shift'],            d: ['Офлайн-доход +30 мин за ур.', 'Offline income +30 min per lvl'] },
+    { id: 'beerP',  b: 3, e: '🍻', max: 99, inf: 1, n: ['Пивная империя', 'Beer empire'],  d: ['Всё пиво +4% за ур.', 'All beer +4% per lvl'] },
+    { id: 'powP',   b: 3, e: '☄️', max: 99, inf: 1, n: ['Предел мощи', 'Power beyond'],     d: ['Сила взрыва +3% за ур.', 'Blast power +3% per lvl'] }
+];
+/* цены растут; в каждой ветке навыки открываются по цепочке (предыдущий ≥ 3 ур.); «Мастерство» — бесконечный сток для 🏅 */
+const PCOST = [2, 4, 7, 11, 16], MASTERY_NEED = 27;
+const perkCost = (p, l) => p.inf ? 5 + 3 * l + Math.floor(l * l / 2) : PCOST[l];
+const baseTotal = () => PERKS.filter(p => !p.inf).reduce((a, p) => a + pk(p.id), 0);
+function perkLock(p) {
+    if (pk(p.id) > 0) return null;
+    if (p.inf) return baseTotal() >= MASTERY_NEED ? null : [`Нужно ${MASTERY_NEED} ур. навыков (сейчас ${baseTotal()})`, `Need ${MASTERY_NEED} perk levels (now ${baseTotal()})`];
+    const ch = PERKS.filter(x => x.b === p.b && !x.inf), i = ch.indexOf(p);
+    return i > 0 && pk(ch[i - 1].id) < 3 ? [`Нужно: ${tx(ch[i - 1].n)} 3/5`, `Requires: ${tx(ch[i - 1].n)} 3/5`] : null;
+}
+const pk = id => S.perks[id] || 0;
+const SEASON_GEAR = { winter: '🎅', halloween: '🎃' };
+function season() {
+    const q = new URLSearchParams(location.search).get('season');
+    if (q) return q;
+    const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    if ((m === 10 && day >= 20) || (m === 11 && day <= 2)) return 'halloween';
+    if ((m === 12 && day >= 15) || (m === 1 && day <= 10)) return 'winter';
+    return '';
+}
+const COMBO = { n: 0, last: 0, mul: 1 };
+let frenzyUntil = 0, freezeUntil = 0, skunkUntil = 0;
+const bv = manual => Math.round(blast() * (manual ? COMBO.mul : 1) * (Math.random() < 0.04 * pk('crit') ? 3 : 1) * (Date.now() < frenzyUntil ? 2 : 1) * overMul());
+const MODI = { berserk: '😡', regen: '💚', armored: '🧱' };
+const FLAVOR = [
+    ['* Мегакрокодил блестит чешуёй и пахнет хмелем.', '* Mega Crocodile gleams and smells of hops.'],
+    ['* Император-креветка смотрит на тебя свысока. Очень свысока.', '* The Shrimp Emperor looks down on you. Way down.'],
+    ['* Пивной дракон дышит пеной. Ты наполняешься решимостью (и пивом).', '* The Beer Dragon breathes foam. You are filled with determination (and beer).'],
+    ['* Кракен тянет щупальца к твоей бочке.', '* The Kraken reaches for your barrel.'],
+    ['* Огр-байкер рычит: «Ты не пройдёшь! …без пива».', '* The Ogre Biker roars: “You shall not pass! …without beer.”'],
+    ['* Горилла-вышибала проверяет твой паспорт. И твою бочку.', '* The Bouncer Gorilla checks your ID. And your barrel.'],
+    ['* Робот-бармен наливает строго по протоколу. Пена ровно 3 см.', '* The Robo-Bartender pours by protocol. Foam: exactly 3 cm.'],
+    ['* Граф Хмель томится жаждой. Пивной, разумеется.', '* Count Hops thirsts. For beer, naturally.'],
+    ['* Демон похмелья — это то самое утро, которое пришло за тобой.', '* The Hangover Demon is the morning after, come looking for you.']
+];
+const ABIL = [
+    ['Град бочек!', 'Barrel barrage!'], ['Свита лечит босса!', 'Retinue heals the boss!'], ['Огненное дыхание: автоподрыв заморожен!', 'Fire breath: auto-blast frozen!'],
+    ['Чернильное облако!', 'Ink cloud!'], ['Таран по приёмнику!', 'Ram attack on the barrel!']
+];
+const EV = { frenzy: ['Пивное безумие! Взрывы ×2 на 15 с', 'Beer frenzy! Blasts ×2 for 15 s'] };
+const QN = { booms: ['Сделать взрывов', 'Make blasts'], shrimp: ['Поймать зверей', 'Catch critters'], bosses: ['Победить боссов', 'Defeat bosses'], beer: ['Заработать пива', 'Earn beer'] };
+
+/* ---------- Предметы ---------- */
+const ITEMS = [
+    { id: 'helm',   e: '🪖', n: ['Каска', 'Helmet', 'Casque', 'Helm'],                                   st: 'hp',   v: 1.4 },
+    { id: 'clover', e: '🍀', n: ['Клевер', 'Clover', 'Trèfle', 'Kleeblatt'],                             st: 'mug',  v: 1.5 },
+    { id: 'magnet', e: '🧲', n: ['Магнит', 'Magnet', 'Aimant', 'Magnet'],                                st: 'pow',  v: 1.3 },
+    { id: 'wrench', e: '🔧', n: ['Гаечный ключ', 'Wrench', 'Clé à molette', 'Schraubenschlüssel'],       st: 'rep',  v: 2 },
+    { id: 'plate',  e: '🛡️', n: ['Броня', 'Armor', 'Armure', 'Rüstung'],                                 st: 'dmg',  v: .7 },
+    { id: 'clock',  e: '⏱️', n: ['Часы', 'Clock', 'Horloge', 'Uhr'],                                     st: 'pow',  v: 3, every: 20, dur: 5 },
+    { id: 'lucky',  e: '🍻', n: ['Счастливая кружка', 'Lucky mug', 'Chope porte-bonheur', 'Glückshumpen'], st: 'mug', v: 5, every: 25, dur: 6 },
+    { id: 'dyn',    e: '🧨', n: ['Динамит', 'Dynamite', 'Dynamite', 'Dynamit'],                          st: 'auto', v: 2, every: 15, dur: 5 },
+    { id: 'crown',  e: '👑', n: ['Корона', 'Crown', 'Couronne', 'Krone'],                                st: 'all',  v: 1.5, rare: true },
+    { id: 'gem',    e: '💎', n: ['Кристалл', 'Crystal', 'Cristal', 'Kristall'],                          st: 'mug',  v: 2.5, rare: true },
+    { id: 'pumpkin', e: '🎃', n: ['Тыква-светильник', 'Jack-o’-lantern'], st: 'all', v: 1.3, season: 'halloween' },
+    { id: 'tree',    e: '🎄', n: ['Ёлка', 'Fir tree'],                    st: 'mug', v: 1.6, season: 'winter' }
+];
+const iv = it => { const L = S.ilv[it.id] || 0; return it.v >= 1 ? 1 + (it.v - 1) * (1 + 0.5 * L) : Math.max(.3, 1 - (1 - it.v) * (1 + 0.3 * L)); };
+const byId = id => ITEMS.find(i => i.id === id);
+const runtime = {};
+S.equip = S.equip.filter(id => byId(id)).slice(0, 3);
+S.equip.forEach(id => { const it = byId(id); if (it.every) runtime[id] = { next: Date.now() + it.every * 1000, until: 0 }; });
+function mod(st) {
+    let m = 1;
+    for (const id of S.equip) {
+        const it = byId(id);
+        if (!it || it.st !== st) continue;
+        if (!it.every) m *= iv(it);
+        else if (runtime[id] && runtime[id].until > Date.now()) m *= iv(it);
+    }
+    return m;
+}
+
+/* ---------- Улучшения и Новая игра+ ---------- */
+const UM = () => 1 + 0.5 * S.ng;                                   // с каждым NG+ улучшения сильнее
+const blast = () => Math.max(1, Math.round(S.power * UM() * mod('pow') * (1 + 0.08 * pk('blastP') + 0.03 * pk('powP'))));
+
+/* ---------- Пивоприёмник ---------- */
+const C = { hp: 0, broken: false, fix: 0 };
+const catMax = () => Math.round((100 + 40 * S.catArmor * UM()) * mod('hp') * (1 + 0.1 * pk('toughP')));
+const mugVal = () => Math.max(1, Math.round((1 + S.catYield * UM()) * mod('mug') * (1 + 0.1 * pk('mugP'))));
+const fixTime = () => Math.max(3, 14 - 0.5 * S.catArmor) * (1 - 0.08 * pk('fixP')) / mod('rep');
+const yieldCost = () => Math.round(20 * Math.pow(S.catYield + 1, 1.8) * Math.pow(1.03, S.catYield) * ECON());
+const armorCost = () => Math.round(20 * Math.pow(S.catArmor + 1, 1.7) * Math.pow(1.025, S.catArmor) * ECON());
+C.hp = catMax();
+
+function hurtCatcher(dmg) {
+    if (C.broken) return;
+    C.hp -= dmg * mod('dmg');
+    if (!RE) $('cIcon').animate([{ transform: 'rotate(-14deg)' }, { transform: 'rotate(14deg)' }, { transform: 'none' }], { duration: 220 });
+    if (C.hp <= 0) { C.hp = 0; C.broken = true; C.fix = fixTime(); if (boss) bossFeast(); }
+    drawCatcher();
+}
+function drawCatcher() {
+    const mx = catMax();
+    $('cIcon').textContent = C.broken ? '🔧' : '🛢️';
+    $('cFill').style.width = (C.broken ? 0 : Math.max(0, C.hp / mx * 100)) + '%';
+    $('cTxt').textContent = C.broken ? t('catFix', Math.ceil(C.fix)) : t('catOk', Math.ceil(C.hp), mx);
+}
+function flyMug(x, y) {
+    const t = $('catcher').getBoundingClientRect();
+    const m = el('mug', '🍺', x, y);
+    m.animate([{ transform: 'translate(0, 0)' }, { transform: `translate(${t.left + t.width / 2 - x - 14 * SC}px, ${t.top - y}px)` }], { duration: 1100, easing: 'ease-in' }).onfinish = () => {
+        m.remove();
+        if (!C.broken) gain(mugVal(), 0, 0, true);
+    };
+}
+let toxicHint = false;
+function flyToxic(x, y) {
+    const t = $('catcher').getBoundingClientRect();
+    const m = el('mug', '🤢', x, y);
+    m.animate([{ transform: 'translate(0, 0)' }, { transform: `translate(${t.left + t.width / 2 - x - 14 * SC}px, ${t.top - y}px)` }], { duration: 1100, easing: 'ease-in' }).onfinish = () => {
+        m.remove();
+        if (C.broken) return;
+        hurtCatcher(3 + level() * 0.3);
+    };
+}
+function catTick() {
+    if (paused) return;
+    if (C.broken) { C.fix -= 0.5; if (C.fix <= 0) { C.broken = false; C.hp = catMax(); } }
+    else C.hp = boss ? Math.min(C.hp, catMax()) : Math.min(catMax(), C.hp + catMax() * 0.01);
+    const now = Date.now();
+    for (const id of S.equip) {
+        const it = byId(id), r = runtime[id];
+        if (it && it.every && r && now >= r.next) { r.until = now + it.dur * 1000; r.next = now + it.every * 1000; }
+    }
+    drawCatcher(); drawSlots();
+}
+
+/* ---------- Меню предметов ---------- */
+const iname = it => it.n[LI()];
+const idesc = it => `${STATN[it.st][LI()] || STATN[it.st][1]} ×${+iv(it).toFixed(2)}${S.ilv[it.id] ? ' ★' + S.ilv[it.id] : ''}` + (it.every ? ` · ${it.dur}${t('s')} / ${it.every}${t('s')}` : '');
+function drawSlots() {
+    $('slots').innerHTML = [0, 1, 2].map(i => {
+        const id = S.equip[i], it = id && byId(id);
+        let tm = '';
+        if (it && it.every) { const r = runtime[id] || {}; tm = r.until > Date.now() ? '⚡' : Math.max(0, Math.ceil((r.next - Date.now()) / 1000)) + t('s'); }
+        return `<div class="slot" ${it ? `title="${iname(it)}: ${idesc(it)}"` : ''}>${it ? it.e : ''}<small>${tm}</small></div>`;
+    }).join('');
+}
+function drawBag() {
+    $('bag').innerHTML = S.items.length
+        ? S.items.map(id => {
+            const it = byId(id), c = S.cnt[id] || 0, lv = S.ilv[id] || 0;
+            let h = `<button data-id="${id}" title="${idesc(it)}" class="${S.equip.includes(id) ? 'on' : ''}">${it.e}${it.rare ? '★' : ''} <b>${iname(it)}</b>${c ? ` (+${c})` : ''}<br><small>${idesc(it)}</small></button>`;
+            if (c >= 2 && lv < 5) h += `<button data-fuse="${id}" class="fuse">⚗ 2 → ★${lv + 1}</button>`;
+            return h;
+        }).join('')
+        : t('bagEmpty');
+}
+function toggleEquip(id) {
+    const i = S.equip.indexOf(id);
+    if (i >= 0) S.equip.splice(i, 1);
+    else {
+        if (S.equip.length >= 3) { banner(t('max3')); return; }
+        S.equip.push(id);
+        const it = byId(id);
+        if (it.every) runtime[id] = { next: Date.now() + it.every * 1000, until: 0 };
+    }
+    save(); drawSlots(); drawBag(); render(); drawCatcher();
+}
+function dropItem(from) {
+    const wantRare = Math.random() < .15 + 0.03 * pk('luckP');
+    const pool = ITEMS.filter(i => (!i.season || i.season === season()) && !!i.rare === wantRare);
+    const it = pool[Math.floor(Math.random() * pool.length)];
+    const tg = $('bBag').getBoundingClientRect();
+    const m = el('mug', it.e, from.left, from.top);
+    m.style.fontSize = 48 * SC + 'px';
+    m.animate([{ transform: 'translate(0, 0) scale(1.6)' }, { transform: `translate(${tg.left - from.left}px, ${tg.top - from.top}px) scale(1)` }], { duration: 1500, easing: 'ease-in' }).onfinish = () => {
+        m.remove();
+        if (S.items.includes(it.id)) { S.cnt[it.id] = (S.cnt[it.id] || 0) + 1; gain(25 * level(), 0, 0, true); setTimeout(() => banner(t('dup', it.e)), 2300); drawBag(); save(); }
+        else { S.items.push(it.id); setTimeout(() => banner(t('newItem', it.e + (it.rare ? '★' : ''), iname(it))), 2300); drawBag(); save(); }
+    };
+}
+
+/* масштаб под размер экрана */
+let SC = 1;
+function resize() {
+    SC = Math.min(1, Math.max(.5, Math.min(innerWidth, innerHeight * 1.2) / 700));
+    document.documentElement.style.setProperty('--s', SC);
+}
+addEventListener('resize', resize);
+resize();
+
+/* не даём выделять текст при частых кликах и тапах */
+for (const ev of ['selectstart', 'dragstart', 'contextmenu', 'dblclick', 'mousedown'])
+    document.addEventListener(ev, e => { if (!(e.target.closest && e.target.closest('input, select, label'))) e.preventDefault(); });
+
+/* с каждым NG+ уровни требуют в 1.6 раза больше пива, чем в прошлый раз */
+const LM = () => Math.pow(1.6, S.ng);
+const at = n => Math.ceil(20 * LM() * Math.pow(n - 1, 2.2));
+function rawLevel() {
+    let n = Math.floor(Math.pow(S.total / (20 * LM()), 1 / 2.2)) + 1;
+    while (at(n + 1) <= S.total) n++;
+    while (n > 1 && at(n) > S.total) n--;
+    return n;
+}
+const capLevel = () => (Math.floor(S.bossDone / BOSS_EVERY) + 1) * BOSS_EVERY;
+const level = () => Math.min(rawLevel(), capLevel());
+const gated = () => level() % BOSS_EVERY === 0 && S.bossDone < level();
+/* Каждые 5 уровней сменяется «зона». Оттенок фона плавно идёт по кругу цветов: красный → оранжевый → жёлтый → зелёный → голубой → синий → фиолетовый → розовый. */
+const STAGES = [['Подвал', 0], ['Вулкан', 12], ['Гараж', 24], ['Завод', 34], ['Пустыня', 46], ['Свалка', 78], ['Болото', 110], ['Джунгли', 138], ['Остров', 170],
+    ['Арктика', 195], ['Небоскрёб', 212], ['Аэропорт', 226], ['Трасса', 238], ['Метро', 252], ['Луна', 262], ['Бездна', 275], ['Катакомбы', 288],
+    ['Космос', 300], ['Мегаполис', 315], ['Rainbow Factory', 335], ['Апокалипсис', 352]];
+const stageOf = n => Math.floor((n - 1) / 5);
+const lvName = n => n % BOSS_EVERY === 0 ? 'Арена босса'
+    : STAGES[stageOf(n) % STAGES.length][0] + (stageOf(n) >= STAGES.length ? ' ' + (Math.floor(stageOf(n) / STAGES.length) + 1) : '');
+const lvBg = n => n % BOSS_EVERY === 0 ? 'hsl(0 75% 7%)'
+    : `hsl(${STAGES[stageOf(n) % STAGES.length][1]} 80% ${Math.max(14, 24 + (n - 1) % 5 * 1.5 - Math.floor(stageOf(n) / STAGES.length) * 4)}%)`;
+
+/* цена = степенная часть × мягкая экспонента: сначала растёт плавно, на позднем этапе заметно ускоряется */
+const powCost  = () => Math.round(12 * Math.pow(S.power, 1.7) * Math.pow(1.025, S.power) * ECON());
+const autoCost = () => Math.round(25 * Math.pow(S.auto + 1, 1.8) * Math.pow(1.03, S.auto) * ECON());
+/* взрывов в секунду: растёт без потолка с каждым улучшением */
+const autoRate = () => S.auto && Date.now() >= freezeUntil ? (0.4 + 0.3 * S.auto) * UM() * mod('auto') : 0;
+
+
+/* ---------- Фоны локаций: тонкие силуэты поверх цвета, без лишнего шума ---------- */
+const BD = '#000" fill-opacity=".2', BL = '#fff" fill-opacity=".1';
+const bP = (d, c = BD) => `<path d="${d}" fill="${c}"/>`;
+const bR = (x, y, w, h, c = BD) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const bC = (x, y, r, c = BL) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const bDots = (n, y0, y1, r, c = BL) => Array.from({ length: n }, (_, i) => bC((i * 37 + 11) % 100, y0 + (i * 53 % 100) / 100 * (y1 - y0), r * (0.6 + i % 3 * 0.4), c)).join('');
+const bCloud = (x, y, c = BL) => bC(x, y, 3.2, c) + bC(x + 4, y + .8, 2.6, c) + bC(x - 4, y + 1, 2.4, c);
+const bTown = (xs, base, c = BD) => xs.map(([x, w, h]) => bR(x, base - h, w, h, c)).join('');
+const bWin = (xs, base) => xs.map(([x, w, h]) => bR(x + w * .3, base - h + 2, w * .4, .8, BL) + bR(x + w * .3, base - h + 5, w * .4, .8, BL)).join('');
+const bArch = (x, w, h) => bP(`M${x} 30V${30 - h}Q${x + w / 2} ${30 - h - w * .9} ${x + w} ${30 - h}V30z`);
+const BG_ARENA = [bDots(14, 2, 36, .5, '#f84" fill-opacity=".25') + bC(50, 18, 9, '#000" fill-opacity=".12'),
+    bR(6, 4, 7, 26) + bR(87, 4, 7, 26) + bR(20, 12, 5, 18) + bR(75, 12, 5, 18) + bR(0, 27, 100, 3)];
+const BG = [
+    /* 0 Подвал */ [bR(0, 4, 100, 3) + bR(29.7, 7, .6, 10) + bP('M26 17h8l-2-4h-4z') + bC(30, 19, 6), bR(8, 16, 10, 14) + bR(20, 21, 8, 9) + bR(70, 14, 12, 16) + bR(84, 21, 9, 9) + bR(0, 28, 100, 2)],
+    /* 1 Вулкан */ [bDots(16, 4, 34, .5, '#fa4" fill-opacity=".25'), bP('M0 30L22 8L34 30zM44 30L66 4L88 30zM76 30L90 14L100 30z') + bP('M60 6L66 4L72 8L66 11z', '#f84" fill-opacity=".25')],
+    /* 2 Гараж */ [bR(20, 6, 60, 2) + bR(34.7, 8, .6, 9) + bR(64.7, 8, .6, 9) + bP('M31 17h8l-2-4h-4zM61 17h8l-2-4h-4z') + bC(35, 20, 5) + bC(65, 20, 5), bR(0, 12, 22, 2) + bR(4, 14, 2, 16) + bR(18, 14, 2, 16) + bC(84, 24, 6) + bC(84, 24, 2.5, BL) + bC(94, 26, 4) + bR(36, 22, 28, 8)],
+    /* 3 Завод */ [bC(30, 24, 4) + bC(34, 17, 5) + bC(40, 9, 6) + bC(68, 22, 3.5) + bC(72, 15, 4.5), bR(12, 6, 5, 24) + bR(26, 12, 4, 18) + bR(60, 8, 5, 22) + bR(34, 18, 24, 12) + bP('M34 18l6-5v5l6-5v5l6-5v5z') + bR(0, 28, 100, 2)],
+    /* 4 Пустыня */ [bC(70, 14, 7), bP('M0 30Q18 12 38 24T76 20T100 28V30z') + bR(14, 14, 2, 10) + bR(11, 17, 2, 1.5) + bR(16, 18, 2, 1.5) + bR(78, 10, 2, 12)],
+    /* 5 Свалка */ [bP('M20 14l2-2 2 2M60 8l2-2 2 2M74 18l2-2 2 2', 'none" stroke="#fff" stroke-opacity=".2"'), bP('M0 30Q14 10 28 30zM52 30Q70 6 90 30z') + bC(36, 26, 4) + bC(44, 27, 3) + bC(94, 26, 4) + bR(14, 8, 8, 5)],
+    /* 6 Болото */ [bP('M5 14Q20 10 40 14T75 13H90Q75 18 55 17T5 19z') + bP('M30 28Q50 24 70 28Q50 32 30 28z', BL), bP('M0 30V26Q25 22 50 26T100 26V30z') + [8, 12, 16, 80, 84, 90].map((x, i) => bR(x, 10 + i % 3 * 3, .8, 20)).join('') + bC(40, 22, 2.5) + bC(60, 23, 2)],
+    /* 7 Джунгли */ [[10, 40, 90].map(x => bR(x, 0, .8, 12 + x / 10) + bC(x + .4, 13 + x / 10, 1.6)).join(''), bP('M0 30Q10 6 24 20Q34 4 44 22Q58 6 70 20Q84 4 100 18V30z')],
+    /* 8 Остров */ [bC(24, 14, 6) + bCloud(66, 12), bP('M0 30V25Q25 21 50 25T100 25V30z') + bR(70, 8, 1.4, 20) + bP('M71 8Q62 4 56 12Q66 8 71 10zM71 8Q80 4 87 12Q76 8 71 10zM71 8Q70 0 64 -1Q68 4 71 8z')],
+    /* 9 Арктика */ [bP('M0 8Q30 0 50 14T100 6V10Q70 14 50 20T0 16z', BL) + bDots(24, 3, 36, .4, '#fff" fill-opacity=".3'), bP('M0 30L14 12L26 30zM18 30L34 6L52 30zM66 30L80 10L94 30z', '#fff" fill-opacity=".12')],
+    /* 10 Небоскрёб */ [bCloud(24, 16) + bCloud(72, 8), bTown([[4, 9, 14], [16, 7, 22], [28, 10, 12], [62, 8, 20], [74, 10, 26], [88, 8, 16]], 30) + bWin([[16, 7, 22], [62, 8, 20], [74, 10, 26]], 30)],
+    /* 11 Аэропорт */ [bP('M30 18h24l6-3h6l-4 3 4 3h-6l-6-3H30z') + bCloud(78, 10), bR(0, 26, 100, 4) + bR(8, 28, 8, .6, BL) + bR(30, 28, 8, .6, BL) + bR(52, 28, 8, .6, BL) + bR(78, 8, 3, 18) + bR(74, 6, 11, 4)],
+    /* 12 Трасса */ [[8, 38, 62, 90].map(x => bR(x, 0, .6, 14)).join('') + bR(0, 3, 100, .4) , bP('M38 0L62 0L100 30H0z') + bP('M49.6 4h.8l1.6 26h-4z', BL)],
+    /* 13 Метро */ [[16, 40, 64, 88].map(x => bR(x - 4, 3, 8, 1.2, BL)).join(''), bArch(2, 18, 12) + bArch(30, 18, 12) + bArch(58, 18, 12) + bArch(86, 18, 12) + bR(0, 27, 100, 3)],
+    /* 14 Луна */ [bC(76, 14, 8) + bDots(22, 2, 36, .4, '#fff" fill-opacity=".25'), bP('M0 30V22Q20 16 40 22T100 20V30z') + bC(24, 26, 3, BL) + bC(58, 27, 2.2, BL) + bC(82, 26, 3.4, BL)],
+    /* 15 Бездна */ [bDots(14, 2, 36, 1.2, '#fff" fill-opacity=".07'), bP('M6 30L10 12L14 30zM18 30L21 18L25 30zM74 30L78 10L83 30zM88 30L91 16L96 30z')],
+    /* 16 Катакомбы */ [bC(20, 18, 6, '#fa4" fill-opacity=".1') + bR(19.5, 22, 1, 5) + bC(80, 18, 6, '#fa4" fill-opacity=".1') + bR(79.5, 22, 1, 5), bArch(4, 22, 14) + bArch(38, 22, 14) + bArch(72, 22, 14) + bR(0, 27, 100, 3)],
+    /* 17 Космос */ [bDots(34, 0, 38, .5, '#fff" fill-opacity=".28') + bC(72, 16, 9, '#fff" fill-opacity=".08') + `<ellipse cx="72" cy="16" rx="14" ry="2.6" fill="none" stroke="#fff" stroke-opacity=".14"/>`, bP('M0 30Q50 18 100 30z')],
+    /* 18 Мегаполис */ [bC(30, 14, 5) + bCloud(78, 18), bTown([[2, 6, 14], [9, 7, 24], [18, 6, 16], [26, 8, 30], [58, 7, 26], [66, 6, 14], [74, 8, 22], [84, 7, 30], [92, 6, 18]], 30) + bWin([[9, 7, 24], [26, 8, 30], [58, 7, 26], [84, 7, 30]], 30)],
+    /* 19 Радуга */ [[16, 12, 8].map((r, i) => `<path d="M${50 - 30 + i * 2.5} 38A${30 - i * 2.5} ${30 - i * 2.5} 0 0 1 ${50 + 30 - i * 2.5} 38" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/>`).join('') + bCloud(22, 32) + bCloud(80, 32), bP('M0 30Q20 18 40 24T100 22V30z')],
+    /* 20 Апокалипсис */ [bC(50, 22, 12, '#000" fill-opacity=".25') + bDots(10, 2, 30, .5, '#f84" fill-opacity=".2'), bP('M0 30V14L6 10V16L12 6L16 20L24 12V30zM40 30V18L46 22L52 8L58 24L64 14V30zM76 30V20L84 8L90 22L100 12V30z')]
+];
+let bgKey = null;
+function drawBg(lv) {
+    const key = lv % BOSS_EVERY === 0 ? 'b' : stageOf(lv) % BG.length;
+    if (key === bgKey) return;
+    const first = bgKey === null;
+    bgKey = key;
+    const el = $('bg'), [sky, gnd] = key === 'b' ? BG_ARENA : BG[key];
+    const apply = () => {
+        $('bgS').innerHTML = sky; $('bgG').innerHTML = gnd;
+        el.style.opacity = 1;
+    };
+    if (first || RE) return apply();
+    el.style.opacity = 0;
+    setTimeout(apply, 500);
+}
+
+let shownLevel = level();
+let boss = null;
+let bossNext = null; /* таймер появления следующей волны босса */
+
+function shopBtn(id, icon, str, lvl, cost) {
+    const m = str.match(/^(.*?)\s*:\s*(.*)$/), name = m ? m[1] : str, delta = m ? m[2] : '';
+    const b = $(id);
+    /* Каркас кнопки строится один раз, дальше обновляются только изменившиеся куски.
+       Раньше innerHTML пересоздавался на каждом render(): палец касался элемента, который тут же удалялся,
+       и на телефоне клик пропадал («нажимается через раз»). */
+    if (!b._p) {
+        b.innerHTML = '<span class="sTop"><span class="ic"></span><b></b><em></em></span><span class="sMid"><span class="dl"></span><span class="cs"></span></span><i class="pb"><i></i></i>';
+        b._p = { ic: b.querySelector('.ic'), nm: b.querySelector('b'), lv: b.querySelector('em'), dl: b.querySelector('.dl'), cs: b.querySelector('.cs'), bar: b.querySelector('.pb i'), c: {} };
+    }
+    const P = b._p;
+    const set = (k, el, v, html) => { if (P.c[k] !== v) { P.c[k] = v; if (html) el.innerHTML = v; else el.textContent = v; } };
+    set('ic', P.ic, icon); set('nm', P.nm, name);
+    set('lv', P.lv, `${tx(['ур.', 'Lv'])} ${lvl}`);
+    set('dl', P.dl, delta.replace('→', '<span class="ar">▶</span>'), 1);
+    set('cs', P.cs, `🍺 ${cost.toLocaleString()}`);
+    const w = Math.min(100, S.beers / cost * 100) + '%';
+    if (P.c.w !== w) { P.c.w = w; P.bar.style.width = w; }
+    const dis = S.beers < cost;
+    if (b.disabled !== dis) b.disabled = dis;
+    b.classList.toggle('can', !dis);
+}
+function render() {
+    const lv = level(), nx = at(lv + 1);
+    $('score').textContent = '🍺 ' + S.beers + (S.gold ? '  🏅' + S.gold : '');
+    $('lvl').textContent = (S.ng ? `NG+${S.ng} · ` : '') + lvTitle(lv) + (gated() ? '. ' + t('beatBoss') : ` (${t('toNext', nx - S.total)})`);
+    $('fill').style.width = gated() ? '100%' : ((S.total - at(lv)) / (nx - at(lv)) * 100) + '%';
+    document.body.style.background = lvBg(lv);
+    drawBg(lv);
+    ngUi();
+    const nb = Math.max(1, Math.round((S.power + 1) * UM() * mod('pow') * (1 + 0.08 * pk('blastP') + 0.03 * pk('powP'))));
+    const nr = (0.4 + 0.3 * (S.auto + 1)) * UM() * mod('auto');
+    const ny = Math.max(1, Math.round((1 + (S.catYield + 1) * UM()) * mod('mug') * (1 + 0.1 * pk('mugP'))));
+    const na = Math.round((100 + 40 * (S.catArmor + 1) * UM()) * mod('hp') * (1 + 0.1 * pk('toughP')));
+    shopBtn('bPow', '💥', t('bPow', blast(), nb), S.power, powCost());
+    shopBtn('bAuto', '⚙️', t('bAuto', autoRate().toFixed(1), nr.toFixed(1)), S.auto, autoCost());
+    shopBtn('bYield', '🍺', t('bYield', mugVal(), ny), S.catYield, yieldCost());
+    shopBtn('bArmor', '🛡️', t('bArmor', catMax(), na), S.catArmor, armorCost());
+    const ngn = lv >= NG_LV ? Math.min(4, Math.floor((lv - NG_LV) / 20) + 1) : 0;
+    $('bNG').hidden = !ngn;
+    { const tt = t('bNG', ngn); if ($('bNG').textContent !== tt) $('bNG').textContent = tt; }
+}
+
+function banner(text) {
+    const b = $('banner');
+    b.textContent = text;
+    b.animate(RE
+        ? [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .75 }, { opacity: 0 }]
+        : [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)', offset: .2 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 2200 });
+}
+
+function gain(n, x, y, quiet) {
+    n = Math.max(1, Math.round(n * mod('all') * (season() ? 1.25 : 1) * (1 + 0.04 * pk('beerP'))));
+    S.beers += n; S.total += n; S.st.beer += n;
+    if (!quiet) {
+        const p = el('plus', '+' + n, x, y);
+        p.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-50px)', opacity: 0 }], { duration: 800 }).onfinish = () => p.remove();
+    }
+    if (level() > shownLevel) {
+        shownLevel = level();
+        banner(lvTitle(shownLevel));
+    }
+    checkBoss();
+    render(); save();
+}
+
+function el(cls, html, x, y) {
+    const d = document.createElement('div');
+    d.className = 'a ' + cls;
+    d.innerHTML = html;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    document.body.appendChild(d);
+    return d;
+}
+
+function boom(x, y, visual = true, manual = false) {
+    S.st.booms++;
+    if (!visual) { gain(bv(false), 0, 0, true); return; }
+    sfx('boom');
+    const lv = level();
+    const b = el('boom', `<span class="big">${pick(BOOMS, lv)}</span><span class="beer">🍺</span>`, x - 45 * SC, y - 45 * SC);
+    b.animate(RE ? [{ opacity: 1 }, { opacity: 0 }] : [
+        { transform: 'scale(.2)', opacity: 1 },
+        { transform: 'scale(1.3)', opacity: 1, offset: .4 },
+        { transform: 'scale(1.6)', opacity: 0 }
+    ], { duration: 900, easing: 'ease-out' }).onfinish = () => b.remove();
+    gain(bv(manual), x, y - 60 * SC);
+    setTimeout(() => { if (manual || document.querySelectorAll('.croc').length < 14) croc(x, y); }, 350); /* лимит только на байкеров, а не на сами взрывы */
+}
+
+function croc(x, y) {
+    const [veh, rider] = pick(RIDERS, level());
+    S.seen[rider] = 1;
+    const dir = Math.random() < .5 ? -1 : 1;
+    const c = el('croc',
+        `<div class="flip" style="transform:scaleX(${dir > 0 ? -1 : 1})">
+            <span class="bike">${veh}</span><span class="gator">${rider}</span><span class="beer">🍺</span>
+        </div>`, x - 45 * SC, y - 40 * SC);
+    const dist = dir < 0 ? -(x + 200) : (innerWidth - x + 200);
+    if (!RE) c.firstElementChild.animate([{ translate: '0 0' }, { translate: `0 ${-6 * SC}px` }], { duration: 130, direction: 'alternate', iterations: Infinity });
+    c.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dist}px)` }], { duration: Math.abs(dist) / (0.45 * Math.max(SC, .7)), easing: 'ease-in' }).onfinish = () => {
+        c.remove();
+        const n = Math.min(6, Math.floor(rnd(1, 3 + level() / 2)));
+        for (let i = 0; i < n; i++) setTimeout(shrimp, i * 450);
+    };
+}
+
+function shrimp() {
+    if (paused || document.querySelectorAll('.shrimp').length > 24) return;
+    const lv = level();
+    const [animal, gear0] = pick(FALLERS, lv);
+    const gear = SEASON_GEAR[season()] || gear0;
+    S.seen[animal] = 1;
+    const sx = rnd(20, innerWidth - 80 * SC);
+    const skunk = Date.now() < skunkUntil && Math.random() < .5; /* НГ+: во время события «Протухшая партия» часть зверей несёт 🤢 */
+    const s = el('shrimp' + (skunk ? ' skunk' : ''), `<span class="sh">${animal}</span><span class="jk">${gear}</span><span class="beer">${skunk ? '🤢' : '🍺'}</span>`, sx, -80 * SC);
+    let caught = false;
+    /* пиво летит вместе с животным и уходит в приёмник только когда оно приземлилось (или его сбили) */
+    let released = false;
+    const release = () => {
+        if (released) return;
+        released = true;
+        const b = s.querySelector('.beer'), br = b.getBoundingClientRect();
+        b.style.visibility = 'hidden';
+        if (skunk) flyToxic(br.left, br.top); else flyMug(br.left, br.top);
+    };
+    s.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        if (caught) return;
+        caught = true;
+        const r = s.getBoundingClientRect();
+        if (skunk) { released = true; s.querySelector('.beer').style.visibility = 'hidden'; gain(30 * lv, r.left, r.top); } else release();
+        S.st.shrimp++; sfx('pop');
+        gain(10 * lv, r.left, r.top);
+        s.remove();
+    });
+    s.animate([
+        { transform: 'translateY(0) rotate(0deg)' },
+        { transform: `translateY(${innerHeight}px) rotate(${rnd(-40, 40)}deg)` }
+    ], { duration: 1300, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' }).onfinish = () => {
+        if (!caught) release();
+        setTimeout(() => {
+            if (caught) return;
+            s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }).onfinish = () => s.remove();
+        }, 2000);
+    };
+}
+
+/* ---------- Мини-боссы (каждые 15 уровней) ---------- */
+/* 3 фазы: чем меньше здоровья, тем быстрее босс и чаще бомбы и креветки.
+   Бомбы нужно сбивать тапом, иначе они лечат босса. Со 2-й фазы босс временно включает щит. */
+function checkBoss() { if (gated() && !boss && !bossNext) spawnBoss(); }
+
+const SHRIMP_EVERY = [1500, 1100, 700];
+
+function spawnBoss(wave = 1) {
+    if (boss) return; /* никогда не создаём второго босса поверх живого */
+    document.querySelectorAll('.boss').forEach(x => x.remove()); /* чистим возможных «потеряшек» */
+    const L = level();
+    const bi = ((L / BOSS_EVERY - 1) + (wave - 1)) % BOSSES.length;
+    const [emoji, names] = BOSSES[bi];
+    const name = names[LI()];
+    const waves = 1; /* волн больше нет: один босс за уровень-арену */
+    const mods = ['berserk', 'regen', 'armored'];
+    const bmod = (S.ng > 0 || Math.random() < (L >= 30 ? .7 : .4)) ? mods[Math.floor(Math.random() * 3)] : null; /* в НГ+ боссы всегда с усилением */
+    const hpMax = Math.round(20 * L * (1 + 1.5 * S.ng) * (1 + 0.3 * (wave - 1)));
+    S.seen[emoji] = 1;
+    const d = el('boss', `<span class="bb">${emoji}</span><span class="bbeer">🍺</span>`, innerWidth / 2 - 110 * SC, innerHeight * 0.3);
+    const sway = Math.max(10, 50 - 110 * SC / innerWidth * 100);
+    const anims = [
+        d.animate([{ transform: `translateX(${-sway}vw)` }, { transform: `translateX(${sway}vw)` }], { duration: 3600, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }),
+        d.animate([{ translate: '0 0' }, { translate: '0 14vh' }], { duration: 2300, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })
+    ];
+    boss = { L, hp: hpMax, hpMax, d, name, anims, phase: 1, shield: false, t: 0, bi, wave, waves, mod: bmod, lastHit: 0, nextAt: 8, busy: false, tos: [], fx: [], stunUntil: 0, last: null, chained: false };
+    boss.timer = setInterval(shrimp, SHRIMP_EVERY[0]);
+    boss.tick = setInterval(bossTick, 500);
+    d.addEventListener('pointerdown', hitBoss);
+    $('bossbar').style.display = 'block';
+    $('bflavor').textContent = tx(FLAVOR[bi % FLAVOR.length]) + (bmod ? ' ' + MODI[bmod] : '');
+    updateBossBar();
+    setTimeout(() => banner(t('bossIs', name)), 2300);
+}
+
+function hitBoss(e) {
+    e.stopPropagation();
+    if (!boss) return;
+    if (boss.shield) {
+        const p = el('plus', '🛡️', e.clientX, e.clientY);
+        p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).onfinish = () => p.remove();
+        return;
+    }
+    boss.lastHit = Date.now();
+    boss.hp = Math.max(0, boss.hp - Math.round(blast() * (1 + 0.1 * pk('bossP')) * (boss.mod === 'armored' ? .7 : 1) * (overMul() > 1 ? 2 : 1)));
+    if (!RE) boss.d.firstElementChild.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 120 });
+    gain(blast() * 5, e.clientX, e.clientY);
+    setPhase();
+    updateBossBar();
+    if (boss.hp <= 0) defeatBoss(); else chargeHit();
+}
+
+function setPhase() {
+    const ratio = boss.hp / boss.hpMax;
+    const ph = ratio > 2 / 3 ? 1 : ratio > 1 / 3 ? 2 : 3;
+    if (ph === boss.phase) return;
+    const up = ph > boss.phase;
+    boss.phase = ph;
+    boss.anims.forEach(a => a.playbackRate = [1, 1.5, 2.3][ph - 1]);
+    clearInterval(boss.timer);
+    boss.timer = setInterval(shrimp, SHRIMP_EVERY[ph - 1]);
+    boss.d.querySelectorAll('.rage').forEach(r => r.remove());
+    if (ph >= 2) boss.d.insertAdjacentHTML('beforeend', '<span class="rage" style="right:0;top:calc(-10 * var(--u))">💢</span>');
+    if (ph >= 3) boss.d.insertAdjacentHTML('beforeend', '<span class="rage" style="left:0;top:calc(-14 * var(--u))">🔥</span>');
+    if (up) banner(t(ph === 2 ? 'angry' : 'rage'));
+}
+
+/* ---------- Атаки боссов ----------
+   У каждого босса свой набор атак. Перед ударом босс замирает, трясётся и показывает ⚠️ с числом тапов,
+   которое нужно, чтобы сорвать атаку. В НГ+ атаки идут парами и чаще. */
+const ATXT = {
+    barrage: ['Град бочек!', 'Barrel barrage!'], lunge: ['Рывок на бочку!', 'Lunge at the barrel!'],
+    retinue: ['Свита в атаку!', 'Retinue, attack!'], claw: ['Клешня-гигант! Тапни 3 раза!', 'Giant claw! Tap it 3 times!'],
+    flame: ['Огненная струя! Сбей заряд!', 'Fire jet! Break the charge!'], frost: ['Ледяное дыхание: автоподрыв заморожен!', 'Frost breath: auto-blast frozen!'],
+    meteors: ['Метеоры!', 'Meteors!'], ink: ['Чернильное облако! Сотри кляксы!', 'Ink cloud! Wipe the blots!'],
+    stomp: ['Топот! Сбей ударные волны!', 'Stomp! Break the shockwaves!'], barrel: ['Бросок бочки! Тапни 3 раза!', 'Barrel throw! Tap it 3 times!'],
+    laser: ['Лазер наводится! Сбей заряд!', 'Laser locking on! Break the charge!'], emp: ['ЭМИ-импульс: автоподрыв отключён!', 'EMP pulse: auto-blast offline!'], drones: ['Рой дронов!', 'Drone swarm!'],
+    bats: ['Стая летучих мышей!', 'Bat swarm!'], bite: ['Укус! Граф лечится!', 'Bite! The Count heals!'], mist: ['Кровавый туман! Сотри кляксы!', 'Blood mist! Wipe the blots!'],
+    hellfire: ['Адское пламя! Сбей заряд!', 'Hellfire! Break the charge!'], hangover: ['Похмелье: автоподрыв заморожен, экран в кляксах!', 'Hangover: auto-blast frozen, screen smeared!'], chains: ['Цепи с флангов и огненные шары!', 'Chains from the sides and fireballs!'],
+    tentacle: ['Щупальца с флангов!', 'Tentacles from the sides!'], ram: ['Таран по бочке! Сбей байк!', 'Ram! Knock the bike away!'], tires: ['Град шин!', 'Tire hail!']
+};
+const STUN = ['Атака сорвана! Бонус!', 'Attack broken! Bonus!'];
+const bt = (fn, ms) => { const id = setTimeout(() => { if (boss) fn(); }, ms); if (boss) boss.tos.push(id); return id; };
+const catR = () => $('catcher').getBoundingClientRect();
+const bossC = () => { const r = boss.d.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.bottom }; };
+const bDmg = m => (12 + boss.L * 0.6) * (1 + 0.8 * S.ng) * m * [1, 1.2, 1.4][boss.phase - 1];
+const bodies = () => [...boss.d.children].filter(c => !c.classList.contains('warnI') && !c.classList.contains('stun'));
+
+function redFlash() {
+    if (RE) return;
+    const f = el('hitfx', '', 0, 0);
+    f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450 }).onfinish = () => f.remove();
+}
+function hitCatcherFx(m) {
+    const t = catR();
+    const ex = el('boom', '<span class="big">💥</span>', t.left + t.width / 2 - 45 * SC, t.top - 40 * SC);
+    ex.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 500 }).onfinish = () => ex.remove();
+    hurtCatcher(bDmg(m)); redFlash(); sfx('boom');
+}
+function danger() {
+    const t = catR(), d = el('dzone', '', t.left - 14 * SC, t.top - 30 * SC);
+    d.style.width = t.width + 28 * SC + 'px'; d.style.height = t.height + 44 * SC + 'px';
+    boss.fx.push(d); return d;
+}
+/* снаряд: летит в бочку, сбивается тапами (hp), иначе бьёт по ней */
+function proj(o) {
+    const t = catR(), half = 22 * SC;
+    const x1 = o.x1 !== undefined ? o.x1 : t.left + t.width / 2, y1 = o.y1 !== undefined ? o.y1 : t.top;
+    const e = el('bomb proj', o.flip ? `<span style="display:inline-block;transform:scaleX(-1)">${o.emoji}</span>` : o.emoji, o.x0, o.y0);
+    if (o.size) e.style.fontSize = `calc(${o.size} * var(--u))`;
+    e.hp = o.hp || 1;
+    e.addEventListener('pointerdown', ev => {
+        ev.stopPropagation();
+        if (e.dead) return;
+        if (--e.hp > 0) { e.animate([{ filter: 'brightness(2)' }, { filter: 'none' }], { duration: 160 }); sfx('pop'); return; }
+        e.dead = true; gain(10 * (boss ? boss.L : 1), ev.clientX, ev.clientY); sfx('pop'); e.remove();
+    });
+    e.animate([{ transform: 'translate(0, 0) rotate(0deg)' }, { transform: `translate(${x1 - o.x0 - half}px, ${y1 - o.y0}px) rotate(${o.spin === undefined ? rnd(-180, 180) : o.spin}deg)` }],
+        { duration: o.dur, easing: o.ease || 'ease-in' }).onfinish = () => {
+        if (e.dead) return;
+        e.dead = true; e.remove();
+        if (!boss) return;
+        hitCatcherFx(o.dmg || 1);
+        boss.hp = Math.min(boss.hpMax, boss.hp + Math.ceil(boss.hpMax * (o.heal === undefined ? .02 : o.heal)));
+        setPhase(); updateBossBar();
+    };
+    return e;
+}
+function holdBoss() { boss.anims.forEach(a => a.pause()); }
+function freeBoss() { boss.anims.forEach(a => a.play()); }
+function centerBoss() {
+    holdBoss();
+    const d = boss.d, r = d.getBoundingClientRect(), bcx = d.offsetLeft + d.offsetWidth / 2;
+    boss.ovFrom = r.left + r.width / 2 - bcx; boss.ovTo = innerWidth / 2 - bcx;
+    boss.ov = d.animate([{ transform: `translateX(${boss.ovFrom}px)` }, { transform: `translateX(${boss.ovTo}px)` }], { duration: 500, fill: 'forwards', easing: 'ease-in-out' });
+}
+function uncenterBoss() {
+    const o = boss.ov; if (!o) return;
+    boss.ov = null;
+    const back = boss.d.animate([{ transform: `translateX(${boss.ovTo}px)` }, { transform: `translateX(${boss.ovFrom}px)` }], { duration: 450, fill: 'forwards', easing: 'ease-in-out' });
+    bt(() => { o.cancel(); back.cancel(); freeBoss(); }, 460);
+}
+const sideOf = () => Math.random() < .5 ? -1 : 1;
+
+function beamFx(cls, m) {
+    const b = bossC(), c = catR(), px = c.left + c.width / 2, py = c.top, len = Math.hypot(px - b.x, py - b.b), ang = Math.atan2(px - b.x, py - b.b) * 180 / Math.PI;
+    const w = 70 * SC, beam = el('beam ' + cls, '', b.x - w / 2, b.b - 30 * SC);
+    beam.style.width = w + 'px'; beam.style.height = len + 'px'; beam.style.transform = `rotate(${-ang}deg)`;
+    beam.animate([{ opacity: 0, transform: `rotate(${-ang}deg) scaleX(.2)` }, { opacity: 1, transform: `rotate(${-ang}deg) scaleX(1.1)`, offset: .15 }, { opacity: .85, offset: .6 }, { opacity: 0 }], { duration: 900 }).onfinish = () => beam.remove();
+    bodies().forEach(n => n.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 900 }));
+    bt(() => hitCatcherFx(m), 180);
+}
+function inkBlots(n, red, hide) {
+    for (let i = 0; i < n; i++) bt(() => {
+        const z = rnd(90, 150) * SC, k = el('ink' + (red ? ' red' : ''), '', rnd(10, innerWidth - z - 10), rnd(150, innerHeight - 260));
+        k.style.width = k.style.height = z + 'px';
+        k.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 250 });
+        k.addEventListener('pointerdown', ev => { ev.stopPropagation(); gain(4 * boss.L, ev.clientX, ev.clientY); sfx('pop'); k.remove(); });
+        setTimeout(() => k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600 }).onfinish = () => k.remove(), 5500);
+    }, i * 150);
+    if (hide) { boss.d.style.opacity = RE ? .5 : .12; bt(() => { boss.d.style.opacity = ''; }, 3000); }
+}
+function empOverlay(cls, emoji, ms) {
+    const f = el('frost ' + cls, emoji, 0, 0); f.style.fontSize = '60px';
+    f.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: ms }).onfinish = () => f.remove();
+}
+const dashAt = (m, onHit) => {
+    const b = bossC(), c = catR(), dx = c.left + c.width / 2 - b.x, dy = c.top - b.y;
+    bodies().forEach(n => n.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(1.25)`, offset: .3 }, { transform: `translate(${dx}px,${dy}px) scale(1.25)`, offset: .45 }, { transform: 'translate(0,0) scale(1)' }], { duration: 950, easing: 'ease-in-out' }));
+    bt(() => { hitCatcherFx(m); if (onHit) onHit(); }, 300);
+};
+const bothSides = (emoji, hp, size, dur, dmg) => { const c = catR(); [-1, 1].forEach(sd => proj({ emoji, x0: sd < 0 ? -80 * SC : innerWidth + 10, y0: c.top - 20 * SC, x1: c.left + c.width / 2 + sd * 20 * SC, y1: c.top - 20 * SC, hp, size, dur, ease: 'linear', dmg, spin: 0, flip: sd < 0 })); };
+
+
+const ATK = [
+    [ /* 🐊 Мегакрокодил */
+        { id: 'barrage', wind: 700, need: 3, run(end) { for (let i = 0; i < 3; i++) bt(() => dropBomb(), i * 300); bt(end, 1100); } },
+        { id: 'lunge', wind: 1000, need: 4, pre() { holdBoss(); danger(); }, abort() { freeBoss(); },
+          run(end) {
+              const b = bossC(), c = catR(), dx = c.left + c.width / 2 - b.x, dy = c.top - b.y;
+              bodies().forEach(n => n.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(1.25)`, offset: .3 }, { transform: `translate(${dx}px,${dy}px) scale(1.25)`, offset: .45 }, { transform: 'translate(0,0) scale(1)' }], { duration: 950, easing: 'ease-in-out' }));
+              bt(() => hitCatcherFx(1.6), 300); bt(() => { freeBoss(); end(); }, 1000);
+          } }
+    ],
+    [ /* 🦐 Император-креветка */
+        { id: 'retinue', wind: 800, need: 3, run(end) {
+            const b = bossC(), c = catR();
+            for (let i = 0; i < 5; i++) proj({ emoji: '🦐', x0: b.x - 22 * SC, y0: b.b - 30 * SC, x1: c.left + c.width / 2 + (i - 2) * 75 * SC, dur: 1900 + i * 140, dmg: .7, heal: .015 });
+            bt(end, 1000); } },
+        { id: 'claw', wind: 900, need: 4, pre() { danger(); }, run(end) {
+            const b = bossC(); proj({ emoji: '🦞', x0: b.x - 40 * SC, y0: b.b - 40 * SC, hp: 3, size: 90, dur: 2800, dmg: 1.9, heal: .05, spin: 20 }); bt(end, 1200); } }
+    ],
+    [ /* 🐉 Пивной дракон */
+        { id: 'flame', wind: 1700, need: 5, pre() { centerBoss(); danger(); }, abort() { uncenterBoss(); },
+          run(end) {
+              const b = bossC(), c = catR(), tx = c.left + c.width / 2, ty = c.top, len = Math.hypot(tx - b.x, ty - b.b), ang = Math.atan2(tx - b.x, ty - b.b) * 180 / Math.PI;
+              const w = 70 * SC, beam = el('beam', '', b.x - w / 2, b.b - 30 * SC);
+              beam.style.width = w + 'px'; beam.style.height = len + 'px'; beam.style.transform = `rotate(${-ang}deg)`;
+              beam.animate([{ opacity: 0, transform: `rotate(${-ang}deg) scaleX(.2)` }, { opacity: 1, transform: `rotate(${-ang}deg) scaleX(1.1)`, offset: .15 }, { opacity: .85, offset: .6 }, { opacity: 0 }], { duration: 900 }).onfinish = () => beam.remove();
+              bodies().forEach(n => n.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 900 }));
+              bt(() => hitCatcherFx(2.0), 180); bt(() => { uncenterBoss(); bt(end, 500); }, 950);
+          } },
+        { id: 'frost', wind: 900, need: 3, run(end) {
+            freezeUntil = Date.now() + 4000;
+            const f = el('frost', '❄️', 0, 0); f.style.fontSize = '60px';
+            f.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 4000 }).onfinish = () => f.remove();
+            bt(end, 800); } },
+        { id: 'meteors', minPh: 2, wind: 800, need: 3, run(end) {
+            const c = catR();
+            for (let i = 0; i < 5; i++) bt(() => proj({ emoji: '☄️', x0: rnd(30, innerWidth - 80 * SC), y0: -60 * SC, x1: c.left + c.width / 2 + rnd(-110, 110) * SC, dur: 1500, dmg: .8, heal: .01 }), i * 260);
+            bt(end, 1700); } }
+    ],
+    [ /* 🦑 Кракен */
+        { id: 'ink', wind: 800, need: 3, run(end) {
+            for (let i = 0; i < 5; i++) bt(() => {
+                const z = rnd(90, 150) * SC, k = el('ink', '', rnd(10, innerWidth - z - 10), rnd(150, innerHeight - 260));
+                k.style.width = k.style.height = z + 'px';
+                k.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 250 });
+                k.addEventListener('pointerdown', ev => { ev.stopPropagation(); gain(4 * boss.L, ev.clientX, ev.clientY); sfx('pop'); k.remove(); });
+                setTimeout(() => k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600 }).onfinish = () => k.remove(), 5500);
+            }, i * 150);
+            boss.d.style.opacity = RE ? .5 : .12; bt(() => { boss.d.style.opacity = ''; }, 3000);
+            bt(end, 1100); } },
+        { id: 'tentacle', wind: 900, need: 3, run(end) {
+            const c = catR(), sides = boss.phase >= 3 ? [-1, 1] : [sideOf()];
+            sides.forEach(sd => proj({ emoji: '🐙', x0: sd < 0 ? -80 * SC : innerWidth + 10, y0: c.top - 20 * SC, x1: c.left + c.width / 2 + sd * 20 * SC, y1: c.top - 20 * SC, hp: 2, size: 64, dur: 1500, ease: 'linear', dmg: 1.3, spin: 0, flip: sd < 0 }));
+            bt(end, 900); } }
+    ],
+    [ /* 👹 Огр-байкер */
+        { id: 'ram', wind: 1000, need: 4, pre() { danger(); }, run(end) {
+            const c = catR(), sd = sideOf();
+            proj({ emoji: '🏍️', x0: sd < 0 ? -90 * SC : innerWidth + 10, y0: c.top - 26 * SC, x1: c.left + c.width / 2, y1: c.top - 26 * SC, hp: 2, size: 72, dur: 1400, ease: 'linear', dmg: 1.8, spin: 0, flip: sd > 0 });
+            bt(end, 900); } },
+        { id: 'tires', wind: 700, need: 3, run(end) {
+            const b = bossC(), c = catR();
+            for (let i = 0; i < 3; i++) bt(() => proj({ emoji: '🛞', x0: b.x - 22 * SC, y0: b.b - 30 * SC, x1: c.left + c.width / 2 + (i - 1) * 90 * SC, dur: 1300, dmg: .9, heal: .015 }), i * 280);
+            bt(end, 1300); } }
+    ]    ,
+    [ /* 🦍 Горилла-вышибала */
+        { id: 'stomp', wind: 1000, need: 4, pre() { holdBoss(); }, abort() { freeBoss(); },
+          run(end) {
+              bodies().forEach(n => n.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-70px) scale(1.15)', offset: .45 }, { transform: 'translateY(30px) scale(.95)', offset: .6 }, { transform: 'translateY(0)' }], { duration: 800 }));
+              bt(() => { redFlash(); sfx('boom'); bothSides('💢', 2, 62, 1300, 1.2); }, 480);
+              bt(() => { freeBoss(); end(); }, 1100);
+          } },
+        { id: 'barrel', wind: 900, need: 4, pre() { danger(); }, run(end) {
+            const b = bossC(); proj({ emoji: '🛢️', x0: b.x - 40 * SC, y0: b.b - 40 * SC, hp: 3, size: 92, dur: 2600, dmg: 2.0, heal: .05, spin: 160 }); bt(end, 1100); } }
+    ],
+    [ /* 🤖 Робот-бармен */
+        { id: 'laser', wind: 1400, need: 4, pre() { holdBoss(); danger(); }, abort() { freeBoss(); },
+          run(end) { beamFx('laser', 2.0); bt(() => { freeBoss(); bt(end, 400); }, 950); } },
+        { id: 'emp', wind: 900, need: 3, run(end) { freezeUntil = Date.now() + 4500; empOverlay('emp', '⚡', 4500); bt(end, 800); } },
+        { id: 'drones', minPh: 2, wind: 800, need: 3, run(end) {
+            const b = bossC(), c = catR();
+            for (let i = 0; i < 4; i++) proj({ emoji: '🛸', x0: b.x - 22 * SC, y0: b.b - 30 * SC, x1: c.left + c.width / 2 + (i - 1.5) * 80 * SC, dur: 1700 + i * 150, dmg: .7, heal: .01 });
+            bt(end, 1000); } }
+    ],
+    [ /* 🧛 Граф Хмель */
+        { id: 'bats', wind: 800, need: 3, run(end) {
+            const c = catR();
+            for (let i = 0; i < 6; i++) bt(() => proj({ emoji: '🦇', x0: rnd(30, innerWidth - 80 * SC), y0: -60 * SC, x1: c.left + c.width / 2 + rnd(-130, 130) * SC, dur: 1200, dmg: .55, heal: .01 }), i * 200);
+            bt(end, 1500); } },
+        { id: 'bite', wind: 1100, need: 4, pre() { holdBoss(); danger(); }, abort() { freeBoss(); },
+          run(end) {
+              dashAt(1.6, () => { boss.hp = Math.min(boss.hpMax, boss.hp + Math.ceil(boss.hpMax * .1)); setPhase(); updateBossBar(); const b = bossC(); const f = el('plus', '🩸 +', b.x, b.y); f.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-40px)' }], { duration: 900 }).onfinish = () => f.remove(); });
+              bt(() => { freeBoss(); end(); }, 1000);
+          } },
+        { id: 'mist', minPh: 2, wind: 800, need: 3, run(end) { inkBlots(4, true, false); bt(end, 1100); } }
+    ],
+    [ /* 😈 Демон похмелья */
+        { id: 'hellfire', wind: 1500, need: 5, pre() { centerBoss(); danger(); }, abort() { uncenterBoss(); },
+          run(end) {
+              beamFx('hell', 2.4);
+              const c = catR();
+              for (let i = 0; i < 3; i++) bt(() => proj({ emoji: '☄️', x0: rnd(30, innerWidth - 80 * SC), y0: -60 * SC, x1: c.left + c.width / 2 + rnd(-110, 110) * SC, dur: 1500, dmg: .8, heal: .01 }), 500 + i * 250);
+              bt(() => { uncenterBoss(); bt(end, 500); }, 950);
+          } },
+        { id: 'hangover', wind: 900, need: 3, run(end) { freezeUntil = Date.now() + 5000; inkBlots(3, true, false); empOverlay('', '🥴', 3000); bt(end, 1000); } },
+        { id: 'chains', minPh: 2, wind: 800, need: 3, run(end) {
+            bothSides('⛓️', 2, 60, 1500, 1.3);
+            const b = bossC(), c = catR();
+            for (let i = 0; i < 3; i++) proj({ emoji: '🔥', x0: b.x - 22 * SC, y0: b.b - 30 * SC, x1: c.left + c.width / 2 + (i - 1) * 90 * SC, dur: 1800 + i * 150, dmg: .8, heal: .01 });
+            bt(end, 1100); } }
+    ]
+];
+function say(id) { if (boss) $('bflavor').textContent = '! ' + tx(ATXT[id]); }
+const eliteChain = () => (S.ng >= 1 && boss.phase >= 3) || (S.ng >= 2 && boss.phase >= 2) || S.ng >= 3;
+const atkGap = () => Math.max(4, Math.round([14, 11, 8][boss.phase - 1] * (boss.mod === 'berserk' ? .7 : 1) * Math.max(.45, 1 - .15 * S.ng)));
+function startAttack(atk) {
+    boss.busy = true; boss.atk = atk; say(atk.id);
+    const bb = boss.d.firstElementChild, ms = atk.wind * (boss.phase === 3 ? .8 : 1) * Math.max(.6, 1 - .08 * S.ng);
+    if (atk.pre) atk.pre();
+    const warn = document.createElement('span'); warn.className = 'warnI'; boss.d.appendChild(warn); boss.warnEl = warn;
+    const need = atk.need + Math.min(3, S.ng);
+    warn.textContent = '⚠️' + need;
+    const sh = bb.animate(Array.from({ length: 6 }, (_, k) => ({ translate: `${(k % 2 ? -1 : 1) * (RE ? 1 : 5)}px ${k % 3 ? 2 : -2}px` })), { duration: 90, iterations: Math.ceil(ms / 90) });
+    const gl = RE ? null : bb.animate([{ filter: 'none' }, { filter: 'drop-shadow(0 0 16px #f33) brightness(1.3)' }], { duration: ms, fill: 'forwards' });
+    const fin = () => { warn.remove(); boss.warnEl = null; sh.cancel(); if (gl) gl.cancel(); boss.fx.forEach(x => x.remove()); boss.fx = []; };
+    boss.charge = { got: 0, need };
+    const id = bt(() => { boss.charge = null; fin(); atk.run(endAttack); }, ms);
+    boss.interrupt = () => { clearTimeout(id); fin(); if (atk.abort) atk.abort(); };
+}
+function endAttack() {
+    if (!boss) return;
+    boss.busy = false; boss.atk = null;
+    if (eliteChain() && !boss.chained) { boss.chained = true; boss.nextAt = boss.t + 2; }
+    else { boss.chained = false; boss.nextAt = boss.t + atkGap(); }
+}
+function chargeHit() {
+    const c = boss.charge; if (!c) return;
+    c.got++;
+    if (boss.warnEl) boss.warnEl.textContent = '⚠️' + Math.max(0, c.need - c.got);
+    if (c.got < c.need) return;
+    boss.interrupt(); boss.charge = null; boss.busy = false; boss.atk = null; boss.chained = false;
+    boss.stunUntil = Date.now() + 2200; boss.nextAt = boss.t + atkGap();
+    gain(20 * boss.L); sfx('win'); banner(tx(STUN));
+    const st = document.createElement('span'); st.className = 'stun'; st.textContent = '💫'; boss.d.appendChild(st);
+    bt(() => st.remove(), 2000);
+    if (!RE) boss.d.firstElementChild.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0)' }], { duration: 500 });
+}
+function killBossFx() {
+    if (boss) { boss.tos.forEach(clearTimeout); boss.tos = []; }
+    document.querySelectorAll('.proj, .dzone, .beam, .ink, .frost, .hitfx').forEach(x => x.remove());
+    freezeUntil = 0;
+}
+function bossFeast() {
+    S.beers = Math.floor(S.beers * 0.7);
+    boss.hp = boss.hpMax; boss.shield = false; setPhase(); updateBossBar();
+    sfx('boom'); redFlash();
+    banner(tx(['Бочка сломана! Босс восстановил здоровье, а ты потерял 30% пива!', 'Barrel broken! The boss fully healed and you lost 30% of your beer!', 'Tonneau cassé ! Le boss a retrouvé toute sa vie et tu perds 30 % de ta bière !', 'Fass kaputt! Der Boss ist wieder voll geheilt und du verlierst 30 % deines Biers!']));
+    if (!RE) boss.d.firstElementChild.animate([{ filter: 'drop-shadow(0 0 0 #3f3)' }, { filter: 'drop-shadow(0 0 24px #3f3) brightness(1.5)' }, { filter: 'none' }], { duration: 900 });
+}
+function bossPassive() {
+    const t0 = boss.t;
+    if (boss.bi === 1 && t0 % 6 === 0 && Date.now() - boss.lastHit > 3000) { boss.hp = Math.min(boss.hpMax, boss.hp + Math.ceil(boss.hpMax * .02)); updateBossBar(); }
+    if (boss.mod === 'regen' && t0 % 4 === 0 && Date.now() - boss.lastHit > 2000) { boss.hp = Math.min(boss.hpMax, boss.hp + Math.ceil(boss.hpMax * .01)); updateBossBar(); }
+}
+function bossAI() {
+    if (boss.busy || boss.t < boss.nextAt || Date.now() < boss.stunUntil) return;
+    const pool = ATK[boss.bi % ATK.length].filter(a => !a.minPh || boss.phase >= a.minPh);
+    let atk = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && atk === boss.last) atk = pool[(pool.indexOf(atk) + 1) % pool.length];
+    boss.last = atk; startAttack(atk);
+}
+
+function bossTick() {
+    if (!boss || paused) return;
+    boss.t++;
+    bossPassive();
+    bossAI();
+    if (boss.t % Math.max(2, Math.round([7, 5, 3][boss.phase - 1] * (boss.mod === 'berserk' ? .65 : 1))) === 0) dropBomb();
+    const c = boss.phase === 2 ? 16 : 12;
+    const sh = boss.phase >= 2 && boss.t >= c && boss.t % c < 3;
+    if (sh !== boss.shield) {
+        boss.shield = sh;
+        boss.d.style.filter = sh && !RE ? 'drop-shadow(0 0 18px #5cf) drop-shadow(0 0 6px #fff)' : '';
+        updateBossBar();
+    }
+}
+
+function dropBomb() {
+    const r = boss.d.getBoundingClientRect();
+    const t = $('catcher').getBoundingClientRect();
+    const sx = r.left + r.width / 2 - 22 * SC, sy = r.bottom - 30 * SC;
+    const dx = t.left + t.width / 2 - 22 * SC - sx, dy = t.top - sy;
+    const L = boss.L, ph = boss.phase;
+    const b = el('bomb', '💣', sx, sy);
+    b.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        if (b.dead) return;
+        b.dead = true;
+        gain(10 * L, e.clientX, e.clientY);
+        b.remove();
+    });
+    b.animate([
+        { transform: 'translate(0, 0) rotate(0deg)' },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${rnd(-180, 180)}deg)` }
+    ], { duration: [2600, 2000, 1500][ph - 1], easing: 'ease-in' }).onfinish = () => {
+        if (b.dead) return;
+        b.dead = true;
+        b.remove();
+        if (!boss) return;
+        const ex = el('boom', '<span class="big">💥</span>', t.left + t.width / 2 - 45 * SC, t.top - 40 * SC);
+        ex.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 500 }).onfinish = () => ex.remove();
+        hurtCatcher((12 + boss.L * 0.6) * [1, 1.3, 1.6][boss.phase - 1] * (1 + 0.8 * S.ng));
+        boss.hp = Math.min(boss.hpMax, boss.hp + Math.ceil(boss.hpMax * 0.03));
+        setPhase();
+        updateBossBar();
+    };
+}
+
+function updateBossBar() {
+    $('bname').textContent = `${boss.shield ? '🛡️ ' : ''}${boss.name}${boss.waves > 1 ? ` (${boss.wave}/${boss.waves})` : ''}${boss.mod ? ' ' + MODI[boss.mod] : ''}${'🔥'.repeat(boss.phase - 1)}: ${Math.max(0, boss.hp)} / ${boss.hpMax}`;
+    $('bfill').style.width = Math.max(0, boss.hp / boss.hpMax * 100) + '%';
+}
+
+function defeatBoss() {
+    const { L, d, timer, tick, wave, waves, mod: bmod } = boss;
+    killBossFx();
+    clearInterval(timer);
+    clearInterval(tick);
+    const r = d.getBoundingClientRect();
+    d.remove();
+    document.querySelectorAll('.bomb').forEach(b => b.remove());
+    boss = null;
+    $('bossbar').style.display = 'none';
+    if (wave < waves) {
+        bossNext = setTimeout(() => { bossNext = null; spawnBoss(wave + 1); }, 1800);
+        gain(25 * L, r.left + 80 * SC, r.top); sfx('win');
+        banner(t('wave', wave + 1, waves));
+        return;
+    }
+    S.bossDone = L; S.st.bosses++; sfx('win');
+    const goldG = 1 + Math.floor(L / (BOSS_EVERY * 4)) + (waves > 1 ? 1 : 0);
+    S.gold += goldG;
+    const reward = Math.round(125 * L * (bmod === 'berserk' ? 1.5 : bmod ? 1.4 : 1));
+    for (let i = 0; i < 6; i++) setTimeout(() => boom(rnd(60, innerWidth - 60), rnd(140, innerHeight - 200)), i * 200);
+    for (let i = 0; i < 8; i++) setTimeout(shrimp, i * 250);
+    gain(reward, r.left + 80 * SC, r.top);
+    C.broken = false; C.hp = catMax(); drawCatcher();
+    banner(t('defeated', reward) + ' 🏅+' + goldG);
+    dropItem(r);
+}
+
+function playerTap(x, y) {
+    if (paused) return;
+    $('hint').style.display = 'none';
+    const now = performance.now();
+    COMBO.n = now - COMBO.last < 700 ? COMBO.n + 1 : 1;
+    COMBO.last = now;
+    COMBO.mul = 1 + Math.min(COMBO.n, 40) * 0.025 * (1 + 0.25 * pk('comboP'));
+    $('combo').textContent = COMBO.n >= 5 ? '×' + COMBO.mul.toFixed(1) : '';
+    boom(x, y, true, true);
+}
+addEventListener('pointerdown', e => playerTap(e.clientX, e.clientY));
+for (const id of ['hud', 'shop', 'equip', 'bHide', 'tut']) $(id).addEventListener('pointerdown', e => e.stopPropagation());
+
+$('bPow').onclick = () => { if (S.beers >= powCost()) { S.beers -= powCost(); S.power++; sfx('buy'); render(); save(); } };
+$('bAuto').onclick = () => { if (S.beers >= autoCost()) { S.beers -= autoCost(); S.auto++; sfx('buy'); render(); save(); } };
+
+$('bYield').onclick = () => { if (S.beers >= yieldCost()) { S.beers -= yieldCost(); S.catYield++; sfx('buy'); render(); save(); } };
+$('bArmor').onclick = () => { if (S.beers >= armorCost()) { S.beers -= armorCost(); S.catArmor++; sfx('buy'); C.hp += 40 * UM(); render(); drawCatcher(); save(); } };
+$('bBag').onclick = () => { $('bag').hidden = !$('bag').hidden; };
+$('bag').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.fuse) {
+        const id = b.dataset.fuse;
+        if ((S.cnt[id] || 0) < 2 || (S.ilv[id] || 0) >= 5) return;
+        S.cnt[id] -= 2; S.ilv[id] = (S.ilv[id] || 0) + 1;
+        sfx('win'); banner(`${byId(id).e} ★${S.ilv[id]}`); save(); drawBag(); drawSlots(); render(); drawCatcher();
+        return;
+    }
+    toggleEquip(b.dataset.id);
+};
+function clearScene() {
+    if (boss) { killBossFx(); clearInterval(boss.timer); clearInterval(boss.tick); boss = null; }
+    clearTimeout(bossNext); bossNext = null;
+    $('bossbar').style.display = 'none';
+    document.querySelectorAll('.a').forEach(x => x.remove());
+}
+['bPow', 'bAuto', 'bYield', 'bArmor', 'bNG'].forEach(id => $(id).classList.add('sb'));
+$('bNG').classList.add('can');
+$('shop').addEventListener('click', e => {
+    const b = e.target.closest('button.sb');
+    if (b && !b.disabled) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 400); }
+}, true);
+
+/* окно подтверждения прямо на странице вместо системного confirm() */
+function ask(text) {
+    return new Promise(res => {
+        const was = paused;
+        paused = true;
+        $('dlgText').textContent = text;
+        $('dlgYes').textContent = t('yes'); $('dlgNo').textContent = t('no');
+        $('dlg').hidden = false;
+        const key = e => { if (e.key === 'Escape') done(false); };
+        const done = v => {
+            $('dlg').hidden = true; $('dlgYes').onclick = $('dlgNo').onclick = null;
+            document.removeEventListener('keydown', key);
+            paused = was; res(v);
+        };
+        document.addEventListener('keydown', key);
+        $('dlgYes').onclick = () => done(true);
+        $('dlgNo').onclick = () => done(false);
+        $('dlgNo').focus();
+    });
+}
+
+$('bNG').onclick = async () => {
+    const lv = level();
+    if (lv < NG_LV) return;
+    const n = Math.min(4, Math.floor((lv - NG_LV) / 20) + 1);
+    if (!(await ask(t('ngConfirm', n)))) return; /* окно внутри игры */
+    clearScene();
+    S.gold += n;
+    Object.assign(S, { ng: S.ng + n, beers: 0, total: 0, bossDone: 0, catYield: 0, catArmor: 0 });
+    shownLevel = 1; C.broken = false; C.hp = catMax();
+    render(); drawCatcher(); save();
+    banner(t('ngDone', S.ng));
+    setTimeout(() => banner(tx(['НГ+: боссы с усилениями, кнопка «Перегон», иногда «Протухшая партия» 🤢', 'NG+: boosted bosses, “Overdrive” button, sometimes a “Spoiled batch” 🤢'])), 2400);
+};
+
+/* ---------- НГ+: что меняется ---------- */
+let overUntil = 0, overReady = 0;
+const overMul = () => Date.now() < overUntil ? 3 : 1;
+const overCd = () => Math.max(20, 50 - 4 * S.ng) * 1000;
+function ngUi() {
+    $('ngv').style.opacity = S.ng ? 1 : 0;
+    document.body.style.setProperty('--ng', S.ng);
+    $('bOver').hidden = !S.ng;
+}
+function overUi() {
+    const b = $('bOver'), now = Date.now(), on = now < overUntil;
+    document.body.classList.toggle('over', on);
+    document.body.classList.toggle('stink', now < skunkUntil);
+    if (b.hidden) return;
+    b.classList.toggle('on', on);
+    if (on) { b.textContent = '🔥' + Math.ceil((overUntil - now) / 1000); b.disabled = true; b.classList.remove('rdy'); }
+    else if (now < overReady) { b.textContent = '⏳' + Math.ceil((overReady - now) / 1000); b.disabled = true; b.classList.remove('rdy'); }
+    else { b.textContent = tx(['🔥 Пере-гон', '🔥 Over-drive']); b.disabled = false; b.classList.add('rdy'); }
+}
+$('bOver').onclick = e => {
+    e.stopPropagation();
+    if (Date.now() < overReady || paused) return;
+    overUntil = Date.now() + 10000; overReady = Date.now() + overCd();
+    sfx('win'); banner(tx(['ПЕРЕГОН! Взрывы ×3 на 10 с', 'OVERDRIVE! Blasts ×3 for 10 s'])); overUi();
+};
+setInterval(overUi, 250);
+
+/* ---------- Клавиатура ---------- */
+const KEYS_HELP = [
+    '⌨️ Клавиши\nПробел: взрыв (если есть босс, бьёт по нему)\nEsc или M: меню / назад\nTab: древо навыков\n1–4: купить улучшение\nE: «Перегон» (НГ+)\nN: Новая игра+\nB: рюкзак\nH: спрятать панель улучшений\nD: ежедневное · S: статистика · O: настройки\nEnter: продолжить / подтвердить\nF1 или ?: эта подсказка',
+    '⌨️ Keys\nSpace: blast (hits the boss if there is one)\nEsc or M: menu / back\nTab: perk tree\n1–4: buy an upgrade\nE: “Overdrive” (NG+)\nN: New Game+\nB: bag\nH: hide the upgrade panel\nD: daily · S: stats · O: settings\nEnter: continue / confirm\nF1 or ?: this help',
+    '⌨️ Touches\nEspace : explosion (frappe le boss s’il y en a un)\nÉchap ou M : menu / retour\nTab : arbre de compétences\n1–4 : acheter une amélioration\nE : « Surrégime » (NG+)\nN : Nouvelle partie+\nB : sac\nH : masquer le panneau d’améliorations\nD : quotidien · S : stats · O : paramètres\nEntrée : continuer / confirmer\nF1 ou ? : cette aide',
+    '⌨️ Tasten\nLeertaste: Explosion (trifft den Boss, falls vorhanden)\nEsc oder M: Menü / zurück\nTab: Fähigkeitenbaum\n1–4: Upgrade kaufen\nE: „Overdrive“ (NG+)\nN: Neues Spiel+\nB: Rucksack\nH: Upgrade-Panel ausblenden\nD: täglich · S: Statistik · O: Einstellungen\nEnter: fortsetzen / bestätigen\nF1 oder ?: diese Hilfe'
+];
+let lastKbTap = 0;
+const scrOpen = () => SCREENS.find(x => !$(x).hidden);
+function kbMenuTo(btn) { if (!scrOpen()) openMenu(); $(btn).click(); }
+function kbTap() {
+    const now = performance.now();
+    if (now - lastKbTap < 70) return; /* зажатая клавиша не превращается в автокликер */
+    lastKbTap = now;
+    if (paused) return;
+    if (boss && !boss.shield) {
+        const r = boss.d.getBoundingClientRect();
+        hitBoss({ stopPropagation() {}, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+    } else playerTap(rnd(60, innerWidth - 60), rnd(180, innerHeight - 220));
+}
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const k = e.code;
+    const typing = e.target.closest && e.target.closest('input, select, textarea');
+    if (typing && k !== 'Escape') return;
+    const enter = k === 'Enter' || k === 'NumpadEnter';
+    if (!$('dlg').hidden) { if (enter) { e.preventDefault(); $('dlgYes').click(); } return; }        /* окно вопроса: Enter = «Да», Esc обрабатывает само окно */
+    if (typeof adOpen !== 'undefined' && adOpen) {                                                     /* реклама: закрыть можно, когда кнопка активна */
+        if ((k === 'Escape' || enter || k === 'Space') && !$('adClose').disabled) { e.preventDefault(); $('adClose').click(); }
+        return;
+    }
+    const sc = scrOpen();
+    if (sc === 'warn') { if (enter || k === 'Space') { e.preventDefault(); $('warnOk').click(); } return; }
+    if (k === 'F1' || (e.key === '?' )) { e.preventDefault(); kbMenuTo('mSet'); return; }
+    if (k === 'Escape') {
+        e.preventDefault();
+        if (!$('bag').hidden) { $('bag').hidden = true; return; }
+        if (!sc) openMenu(); else if (sc === 'menu') closeMenu(); else { updateMenu(); show('menu'); }
+        return;
+    }
+    if (k === 'Tab') { e.preventDefault(); if (sc === 'perks') closeMenu(); else kbMenuTo('mPerks'); return; }
+    if (k === 'KeyM') { e.preventDefault(); if (!sc) openMenu(); else if (sc === 'menu') closeMenu(); return; }
+    if (sc === 'menu' && enter) { e.preventDefault(); if (!$('mCont').disabled) $('mCont').click(); return; }
+    if (k === 'KeyD') { e.preventDefault(); kbMenuTo('mDaily'); return; }
+    if (k === 'KeyS') { e.preventDefault(); kbMenuTo('mStats'); return; }
+    if (k === 'KeyO') { e.preventDefault(); kbMenuTo('mSet'); return; }
+    if (sc) return;                                                                                    /* дальше только клавиши самой игры */
+    const tut = TUT[S.tut], tutNext = !$('tut').hidden && tut && tut.next;
+    if (k === 'Space' || enter) {
+        e.preventDefault();
+        if (tutNext) $('tut').click(); else if (k === 'Space') kbTap();
+        return;
+    }
+    const num = /^(Digit|Numpad)([1-4])$/.exec(k);
+    if (num) { const b = $(['bPow', 'bAuto', 'bYield', 'bArmor'][num[2] - 1]); if (!b.disabled) b.click(); return; }
+    if (k === 'KeyE' || k === 'KeyF') { const o = $('bOver'); if (!o.hidden && !o.disabled) o.click(); return; }
+    if (k === 'KeyN') { if (!$('bNG').hidden) $('bNG').click(); return; }
+    if (k === 'KeyB') { $('bBag').click(); return; }
+    if (k === 'KeyH') { $('bHide').click(); return; }
+});
+/* Пробел на кнопке не должен повторно нажимать её при отпускании */
+document.addEventListener('keyup', e => { if (e.code === 'Space' && !(e.target.closest && e.target.closest('input, select, textarea'))) e.preventDefault(); });
+addEventListener('pointerup', () => { const a = document.activeElement; if (a && a.tagName === 'BUTTON') a.blur(); });
+function applyShop() {
+    $('shop').classList.toggle('off', !!S.hideShop);
+    $('bHide').textContent = S.hideShop ? '>' : '<';
+}
+$('bHide').onclick = () => { S.hideShop = !S.hideShop; applyShop(); save(); };
+applyShop();
+setInterval(catTick, 500);
+
+/* автоподрыв: считаем взрывы в секунду; на экране рисуем не больше 3 за такт, остальные только засчитываются */
+let acc = 0;
+setInterval(() => {
+    const r = autoRate();
+    if (!r || paused) return;
+    acc = Math.min(acc + r * 0.25, 60);
+    const n = Math.floor(acc); acc -= n;
+    const maxShow = Math.round(CFG.fx * 0.25) , crowd = document.querySelectorAll('.boom').length; /* CFG.fx: видимых взрывов в секунду (настройка) */
+    const nShow = Math.max(0, Math.min(n, RE ? Math.min(maxShow, 2) : maxShow, Math.max(12, Math.round(CFG.fx * 1.2)) - crowd));
+    for (let i = 0; i < n; i++) {
+        const x = rnd(60, innerWidth - 60), y = rnd(140, innerHeight - 200);
+        if (i < nShow) setTimeout(() => { if (!paused) boom(x, y, true); }, i * Math.floor(240 / nShow)); /* видимые взрывы растягиваем по такту, а не кучей */
+        else boom(x, y, false); /* остальное только засчитывается */
+    }
+}, 250);
+
+/* ---------- Меню, настройки, статистика ---------- */
+const SCREENS = ['warn', 'menu', 'settings', 'stats', 'perks', 'daily'];
+const show = id => SCREENS.forEach(x => $(x).hidden = x !== id);
+const hasSave = () => { try { return !!localStorage.getItem('croc-save'); } catch (e) { return false; } };
+function updateMenu() {
+    setTimeout(() => { if (typeof menuPromoTick === 'function' && !$('menuPromo').innerHTML) menuPromoTick(); }, 0);
+    dailyCheck();
+    const h = hasSave(), lv = level();
+    $('mCont').disabled = !h;
+    $('mInfo').textContent = h ? t('mInfo', lv, S.beers, gated() ? 100 : Math.floor((S.total - at(lv)) / (at(lv + 1) - at(lv)) * 100)) : t('mNoSave');
+    const sn = season();
+    $('mSeason').textContent = sn ? tx(sn === 'winter' ? ['❄️ Зимнее событие: пиво +25%', '❄️ Winter event: +25% beer'] : ['🎃 Хэллоуин: пиво +25%', '🎃 Halloween: +25% beer']) : '';
+    const dc = !S.daily.claimed || S.daily.q.some(q => !q.done && Math.max(0, S.st[q.k] - q.base) >= q.need);
+    $('mDaily').textContent = t('mDaily') + (dc ? ' ❗' : '');
+    $('mDaily').classList.toggle('hot', !!dc);
+}
+function openMenu() { paused = true; save(); updateMenu(); show('menu'); }
+function closeMenu() { paused = false; SCREENS.forEach(x => $(x).hidden = true); }
+const fmtTime = n => `${Math.floor(n / 3600)}:${String(Math.floor(n % 3600 / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+function drawStats() {
+    const st = S.st;
+    const groups = [[['Падающие', 'Falling'], FALLERS.map(f => f[0])], [['Наездники', 'Riders'], RIDERS.map(r => r[1])], [['Боссы', 'Bosses'], BOSSES.map(b => b[0])]];
+    $('stBody').innerHTML = `<div>${t('stBooms')}: <b>${st.booms}</b></div><div>${t('stBosses')}: <b>${st.bosses}</b></div>`
+        + `<div>${t('stBeer')}: <b>${st.beer}</b></div><div>${t('stShrimp')}: <b>${st.shrimp}</b></div><div>${t('stTime')}: <b>${fmtTime(st.time)}</b></div>`
+        + `<h3>${t('stAch')} ${S.ach.length}/${ACH.length}</h3>` + `<div style="font-size:12px;opacity:.7;line-height:1.35;margin-bottom:6px">${tx(['Достижение выдаётся само, как только выполнено условие, и даёт 🏅+1. Условия написаны под названиями. Страница бестиария (🏅+2) закрывается, когда увидишь всех её существ.', 'An achievement unlocks automatically once its condition is met and gives 🏅+1. Conditions are listed under each name. A bestiary page (🏅+2) is completed when you have seen all its creatures.'])}</div>`
+        + ACH.map(a => `<div>${S.ach.includes(a.id) ? '🏆' : '🔒'} ${tx(a.n)}${ACH_HOW[a.id] ? `<div style="font-size:12px;opacity:.65;line-height:1.3;margin:-2px 0 4px 24px">${tx(ACH_HOW[a.id])}</div>` : ''}</div>`).join('')
+        + `<h3>${tx(['Бестиарий', 'Bestiary'])}</h3>` + groups.map(([n, l]) => `<div>${tx(n)} ${l.filter(e => S.seen[e]).length}/${l.length}</div><div class="bst">${l.map(e => S.seen[e] ? e : '❔').join('')}</div>`).join('');
+}
+function applyLang() {
+    document.documentElement.lang = CFG.lang;
+    document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
+    $('bBag').title = t('bagTip'); $('bHide').title = t('hideTip');
+    $('bPow').title = t('tipPow'); $('bAuto').title = t('tipAuto'); $('bYield').title = t('tipYield'); $('bArmor').title = t('tipArmor');
+    render(); drawBag(); drawSlots(); drawCatcher(); updateMenu();
+}
+function applyCfg() {
+    RE = CFG.reduced;
+    document.body.classList.toggle('re', RE);
+    $('dim').style.opacity = (1 - CFG.bright / 100).toFixed(2);
+    applyVol();
+}
+function cfgToUI() {
+    $('keysCard').textContent = tx(KEYS_HELP);
+    $('cLang').value = CFG.lang; $('cBright').value = CFG.bright; $('cMusic').value = CFG.music; $('cSfx').value = CFG.sfx; $('cFx').value = CFG.fx;
+    $('cMute').checked = CFG.mute; $('cBoom').checked = CFG.boom; $('cRe').checked = CFG.reduced; $('cEcon').value = CFG.econ;
+    syncSliders();
+}
+function syncSliders() {
+    for (const [id, v] of [['cBright', 'vBright'], ['cMusic', 'vMusic'], ['cSfx', 'vSfx']]) {
+        const e = $(id);
+        e.style.setProperty('--p', (e.value - e.min) / (e.max - e.min) * 100 + '%');
+        $(v).textContent = e.value + '%';
+    }
+    const f = $('cFx');
+    f.style.setProperty('--p', (f.value - f.min) / (f.max - f.min) * 100 + '%');
+    $('vFx').textContent = +f.value ? f.value + tx(['/с', '/s', '/s', '/s']) : tx(['выкл', 'off', 'non', 'aus']);
+}
+$('cFx').oninput = e => { CFG.fx = +e.target.value; saveCfg(); syncSliders(); };
+$('cLang').onchange = e => { CFG.lang = e.target.value; saveCfg(); applyLang(); };
+$('cBright').oninput = e => { CFG.bright = +e.target.value; saveCfg(); applyCfg(); syncSliders(); };
+$('cMusic').oninput = e => { CFG.music = +e.target.value; saveCfg(); applyCfg(); syncSliders(); };
+$('cSfx').oninput = e => { CFG.sfx = +e.target.value; saveCfg(); applyCfg(); syncSliders(); };
+$('cBoom').onchange = e => { CFG.boom = e.target.checked; saveCfg(); };
+$('cMute').onchange = e => { CFG.mute = e.target.checked; saveCfg(); applyCfg(); };
+$('cRe').onchange = e => { CFG.reduced = e.target.checked; saveCfg(); applyCfg(); };
+$('cEcon').onchange = e => { CFG.econ = +e.target.value; saveCfg(); render(); };
+$('cDel').onclick = async () => {
+    if (!(await ask(t('cDel')))) return;
+    try { localStorage.removeItem('croc-save'); } catch (e) {}
+    clearScene(); S = freshS(); C.broken = false; C.hp = catMax(); shownLevel = level();
+    applyShop(); render(); drawBag(); drawSlots(); drawCatcher(); updateMenu();
+};
+$('warnOk').onclick = () => { audioInit(); updateMenu(); show('menu'); };
+function applyAway() {
+    if (AWAY > 60 && S.auto > 0) {
+        const sec = Math.min(AWAY, 7200 + 1800 * pk('offP'));
+        const r = Math.round(autoRate() * blast() * sec * 0.5);
+        if (r > 0) { gain(r, 0, 0, true); setTimeout(() => banner(tx(['Пока тебя не было: +', 'While you were away: +']) + r + ' 🍺'), 400); }
+    }
+    AWAY = 0;
+}
+$('mCont').onclick = () => { closeMenu(); applyAway(); };
+$('mNew').onclick = async () => {
+    if (hasSave() && !(await ask(t('cNew')))) return;
+    clearScene(); S = freshS(); AWAY = 0;
+    Object.keys(runtime).forEach(k => delete runtime[k]);
+    C.broken = false; C.hp = catMax(); shownLevel = level(); nextEv = 60;
+    applyShop(); render(); drawBag(); drawSlots(); drawCatcher(); save(); closeMenu();
+    boom(innerWidth / 2, innerHeight / 2);
+};
+$('mSet').onclick = () => { cfgToUI(); show('settings'); };
+$('mStats').onclick = () => { drawStats(); show('stats'); };
+$('sBack').onclick = () => { updateMenu(); show('menu'); };
+$('tBack').onclick = () => show('menu');
+$('bMenu').onclick = openMenu;
+$('mDon').href = DONATE_URL;
+
+/* ---------- Экспорт и импорт сохранения ---------- */
+$('mExp').onclick = () => {
+    const blob = new Blob([JSON.stringify({ game: 'beer-brawl', version: 1, S })], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'beer-brawl-save.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('mImp').onclick = () => $('fImp').click();
+$('fImp').onchange = async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+        const raw = JSON.parse(await f.text()), src = raw && (raw.S || raw);
+        if (!src || typeof src !== 'object') throw 0;
+        const n = Object.assign(freshS(), src);
+        for (const k of ['beers', 'total', 'power', 'auto', 'bossDone', 'catYield', 'catArmor', 'ng']) {
+            if (!Number.isFinite(+n[k]) || +n[k] < 0) throw 0;
+            n[k] = +n[k];
+        }
+        n.power = Math.max(1, n.power);
+        ['perks', 'cnt', 'ilv', 'seen', 'bst'].forEach(k => { if (!n[k] || typeof n[k] !== 'object') n[k] = {}; });
+        n.gold = Math.max(0, +n.gold || 0);
+        if (!n.daily || typeof n.daily !== 'object' || !Array.isArray(n.daily.q)) n.daily = freshS().daily;
+        n.tut = +n.tut || 0;
+        n.st = Object.assign(freshS().st, n.st);
+        n.items = (Array.isArray(n.items) ? n.items : []).filter(id => byId(id));
+        n.equip = (Array.isArray(n.equip) ? n.equip : []).filter(id => n.items.includes(id)).slice(0, 3);
+        n.ach = Array.isArray(n.ach) ? n.ach.filter(a => typeof a === 'string') : [];
+        if (hasSave() && !(await ask(t('cImp')))) return;
+        clearScene(); S = n;
+        Object.keys(runtime).forEach(k => delete runtime[k]);
+        S.equip.forEach(id => { const it = byId(id); if (it.every) runtime[id] = { next: Date.now() + it.every * 1000, until: 0 }; });
+        C.broken = false; C.hp = catMax(); shownLevel = level();
+        applyShop(); render(); drawBag(); drawSlots(); drawCatcher(); checkBoss(); save(); updateMenu();
+        $('mInfo').textContent = t('impOk') + '. ' + $('mInfo').textContent;
+    } catch (err) {
+        $('mInfo').textContent = t('impBad');
+    }
+};
+
+/* ---------- Достижения, случайные события, автосохранение ---------- */
+function checkAch() {
+    for (const a of ACH) if (!S.ach.includes(a.id) && a.ok()) { S.ach.push(a.id); S.gold++; banner(t('ach', tx(a.n)) + ' 🏅+1'); sfx('ach'); save(); }
+    [FALLERS.map(f => f[0]), RIDERS.map(r => r[1]), BOSSES.map(b => b[0])].forEach((l, i) => {
+        if (!S.bst[i] && l.every(e => S.seen[e])) { S.bst[i] = 1; S.gold += 2; banner(tx(['Бестиарий: страница собрана! 🏅+2', 'Bestiary page complete! 🏅+2'])); sfx('ach'); save(); }
+    });
+}
+function golden() {
+    const g = el('shrimp', '<span class="sh">🐊</span><span class="jk">✨</span>', -80 * SC, rnd(140, innerHeight - 240));
+    g.style.filter = 'sepia(1) saturate(4)';
+    g.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        if (g.dead) return;
+        g.dead = true;
+        gain(100 * level(), e.clientX, e.clientY); sfx('win'); g.remove();
+    });
+    g.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${innerWidth + 160 * SC}px)` }], { duration: 5500, easing: 'linear' }).onfinish = () => g.remove();
+}
+/* ---------- Ежедневное, навыки, цель, обучение ---------- */
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function dailyCheck() {
+    const d = S.daily, td = ymd(new Date());
+    if (d.day === td) return;
+    d.streak = d.day === ymd(new Date(Date.now() - 864e5)) ? d.streak + 1 : 1;
+    d.day = td; d.claimed = false;
+    const lv = Math.max(1, level());
+    const pool = [['booms', 80 + lv * 5], ['shrimp', 20 + lv], ['bosses', 1], ['beer', 3000 * lv]].sort(() => Math.random() - .5).slice(0, 3);
+    d.q = pool.map(([k, need]) => ({ k, need, base: S.st[k], done: false }));
+}
+function drawDaily() {
+    const d = S.daily, idx = ((d.streak - 1) % 7) + 1, lv = Math.max(1, level());
+    let h = `<div>${tx(['Серия входов', 'Login streak'])}: <b>${d.streak}</b> 🔥</div>`
+        + `<button class="pk" id="dClaim" ${d.claimed ? 'disabled' : ''}>🎁 ${tx(['Награда дня', 'Daily reward'])} (${idx}/7)<br><small>🍺 ${200 * lv * idx} + 🏅${idx === 7 ? 3 : 1}</small></button>`
+        + `<h3>${tx(['Задания', 'Quests'])}</h3>`;
+    h += d.q.map((q, i) => {
+        const have = Math.min(q.need, Math.max(0, S.st[q.k] - q.base)), ok = have >= q.need;
+        return `<button class="pk" data-q="${i}" ${!ok || q.done ? 'disabled' : ''}>${q.done ? '✅' : ok ? '🎁' : '⏳'} ${tx(QN[q.k])}: ${have}/${q.need}<br><small>🏅1 + 🍺 ${150 * lv}</small></button>`;
+    }).join('');
+    $('dyBody').innerHTML = h;
+}
+$('dyBody').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const d = S.daily, lv = Math.max(1, level());
+    if (b.id === 'dClaim' && !d.claimed) {
+        const idx = ((d.streak - 1) % 7) + 1;
+        d.claimed = true; S.gold += idx === 7 ? 3 : 1; gain(200 * lv * idx, 0, 0, true);
+    } else if (b.dataset.q !== undefined) {
+        const q = d.q[+b.dataset.q];
+        if (!q || q.done || S.st[q.k] - q.base < q.need) return;
+        q.done = true; S.gold++; gain(150 * lv, 0, 0, true);
+    } else return;
+    sfx('win'); save(); drawDaily(); updateMenu();
+};
+function drawPerks() {
+    const br = [['💥', ['Взрывы', 'Blasts']], ['🛢️', ['Приёмник', 'Catcher']], ['👑', ['Боссы и добыча', 'Bosses & loot']], ['⭐', ['Мастерство (без предела)', 'Mastery (endless)']]];
+    let h = `<div class="gold">🏅 ${S.gold}</div>`;
+    br.forEach((b, i) => {
+        h += `<h3>${b[0]} ${tx(b[1])}</h3>`;
+        PERKS.filter(p => p.b === i).forEach(p => {
+            const l = pk(p.id), full = l >= p.max, lock = perkLock(p), cost = full ? 0 : perkCost(p, l);
+            const tail = full ? '' : lock ? ' · 🔒 ' + tx(lock) : ' · 🏅 ' + cost;
+            h += `<button class="pk" data-p="${p.id}" ${full || lock || S.gold < cost ? 'disabled' : ''}>${p.e} <b>${tx(p.n)}</b> ${p.inf ? 'ур. ' + l : l + '/' + p.max}<br><small>${tx(p.d)}${tail}</small></button>`;
+        });
+    });
+    $('pkBody').innerHTML = h;
+}
+$('pkBody').onclick = e => {
+    const b = e.target.closest('button[data-p]');
+    if (!b) return;
+    const p = PERKS.find(x => x.id === b.dataset.p), l = pk(p.id);
+    if (!p || l >= p.max || perkLock(p)) return;
+    const cost = perkCost(p, l);
+    if (S.gold < cost) return;
+    S.gold -= cost; S.perks[p.id] = l + 1;
+    sfx('buy'); save(); drawPerks(); render(); drawCatcher();
+};
+$('mPerks').onclick = () => { drawPerks(); show('perks'); };
+$('mDaily').onclick = () => { dailyCheck(); drawDaily(); show('daily'); };
+$('pBack').onclick = () => { updateMenu(); show('menu'); };
+$('dBack').onclick = () => { updateMenu(); show('menu'); };
+
+const GOALS = [['Сила', 'Power', powCost], ['Автоподрыв', 'Auto', autoCost], ['Приёмник', 'Catcher', yieldCost], ['Прочность', 'Durability', armorCost]];
+let samples = [];
+function updateGoal() {
+    const rate = samples.length > 1 ? (samples[samples.length - 1] - samples[0]) / (samples.length - 1) : 0;
+    const g = GOALS.map(x => [x, x[2]()]).sort((a, b) => a[1] - b[1])[0], need = g[1] - S.beers;
+    $('goal').textContent = need <= 0 ? '🎯 ' + tx(['Можно улучшить: ', 'Upgrade ready: ']) + tx([g[0][0], g[0][1]])
+        : '🎯 ' + tx([g[0][0], g[0][1]]) + (rate > 0.1 ? ' · ~' + Math.ceil(need / rate) + ' ' + t('s') : '');
+}
+const TUT = [
+    { t: ['Салам! Добро пожаловать в Beer Brawl. Я Крок 🐊, давай быстренько покажу, как тут варить пиво и взрывать всё подряд.', 'Salam! Welcome to Beer Brawl. I’m Croc 🐊, let me quickly show you how to brew beer and blow everything up.', 'Salam ! Bienvenue dans Beer Brawl. Moi, c’est Croc 🐊. Je te montre vite fait comment brasser de la bière et tout faire exploser.', 'Salam! Willkommen bei Beer Brawl. Ich bin Croc 🐊 und zeige dir kurz, wie man Bier braut und alles in die Luft jagt.'], next: 1 },
+    { t: ['Только не говори бате, что я тебе всё рассказал. Он у нас строгий.', 'Just don’t tell Dad I told you all this. He’s the strict type.', 'Surtout, ne dis pas à Papa que je t’ai tout raconté. Il est du genre strict.', 'Sag Papa bloß nicht, dass ich dir alles verraten habe. Er ist ziemlich streng.'], next: 1 },
+    { t: ['Вот это твоё пиво. Чем его больше, тем круче улучшения ты сможешь купить.', 'This is your beer. The more you have, the cooler the upgrades you can buy.', 'Voilà ta bière. Plus tu en as, meilleures sont les améliorations que tu peux acheter.', 'Das ist dein Bier. Je mehr du hast, desto bessere Upgrades kannst du kaufen.'], pt: '#score', next: 1 },
+    { t: ['А здесь я подсказываю, что купить следующим и сколько ждать.', 'And here I tell you what to buy next and how long you’ll be waiting.', 'Et ici, je te dis quoi acheter ensuite et combien de temps il faut attendre.', 'Und hier sage ich dir, was du als Nächstes kaufen solltest und wie lange du warten musst.'], pt: '#goal', next: 1 },
+    { t: ['Теперь тапай по экрану! Каждый взрыв приносит пиво. Давай, хотя бы четыре раза.', 'Now tap the screen! Every blast brings beer. Come on, at least four times.', 'Maintenant, tape sur l’écran ! Chaque explosion rapporte de la bière. Allez, au moins quatre fois.', 'Jetzt tipp auf den Bildschirm! Jede Explosion bringt Bier. Los, mindestens viermal.'], done: () => S.st.booms >= 4 },
+    { t: ['Ай, красавчик! Если тапать без пауз, копится комбо, и каждый взрыв бьёт сильнее.', 'Ay, nice one! Tap without pauses to build a combo, and every blast hits harder.', 'Ah, bien joué ! Tape sans pause pour faire un combo, et chaque explosion frappe plus fort.', 'Na, super! Tipp ohne Pause, dann baust du eine Combo auf und jede Explosion schlägt härter zu.'], next: 1 },
+    { t: ['Сверху падают звери с кружками, не волнуйся, с ними точно всё нормалды. Пока зверь летит, кружка с ним, а когда приземлится, она улетит в пивоприёмник. Тапни зверя в полёте, чтобы получить бонус!', 'Critters with mugs fall from above. Don’t worry, they’re totally fine. The mug rides along, and when the critter lands it flies into the Beer Catcher. Tap a critter mid-air for a bonus!', 'Des bestioles avec des chopes tombent du ciel. Pas d’inquiétude, elles vont très bien. La chope les accompagne, et quand la bestiole atterrit, elle file dans le récepteur à bière. Tape sur une bestiole en plein vol pour un bonus !', 'Von oben fallen Tierchen mit Humpen. Keine Sorge, denen geht es bestens. Der Humpen fliegt mit, und wenn das Tierchen landet, saust er in den Bierfänger. Tipp ein Tierchen mitten im Flug an, dann gibt es einen Bonus!'], done: () => S.st.shrimp >= 1 || Date.now() - tutT > 20000 },
+    { t: ['Это бочка - Пивоприёмник. Кружки падают в неё и превращаются в пиво. Следи за её прочностью!', 'This barrel is the Beer Catcher. Mugs drop into it and turn into beer. Keep an eye on its durability!', 'Ce tonneau, c’est le récepteur à bière. Les chopes y tombent et se transforment en bière. Surveille sa solidité !', 'Dieses Fass ist der Bierfänger. Die Humpen fallen hinein und werden zu Bier. Behalte seine Haltbarkeit im Auge!'], pt: '#catcher', next: 1 },
+    { t: ['Если бочка сломается, не плачь. Ну, можно чуть-чуть. Починится, никуда не денется.', 'If the barrel breaks, don’t cry. Well, a little is fine. It gets repaired, it’s not going anywhere.', 'Si le tonneau casse, ne pleure pas. Enfin, un tout petit peu, ça va. Il sera réparé, il ne va pas s’enfuir.', 'Wenn das Fass kaputtgeht, wein nicht. Na gut, ein bisschen darfst du. Es wird repariert, es läuft ja nicht weg.'], next: 1 },
+    { t: ['«Сила»: взрыв становится мощнее.', '“Power”: your blasts hit harder.', '« Puissance » : tes explosions frappent plus fort.', '„Kraft“: Deine Explosionen schlagen härter zu.'], pt: '#bPow', next: 1 },
+    { t: ['«Автоподрыв»: взрывает сам, пока ты занят чем-нибудь другим.', '“Auto-blast”: blasts on its own while you do something else. Like touching grass.', '« Auto-explosion » : ça explose tout seul pendant que tu fais autre chose. Genre toucher de l’herbe.', '„Auto-Sprengung“: Sprengt von selbst, während du etwas anderes tust. Zum Beispiel Gras anfassen.'], pt: '#bAuto', next: 1 },
+    { t: ['«Приёмник»: больше пива с каждой кружки.', '“Catcher”: more beer from every mug.', '« Récepteur » : plus de bière à chaque chope.', '„Fänger“: mehr Bier pro Humpen.'], pt: '#bYield', next: 1 },
+    { t: ['«Прочность»: Пивоприёмник дольше терпит удары боссов.', '“Durability”: the Beer Catcher takes more boss beatings.', '« Solidité » : le récepteur à bière encaisse mieux les coups des boss.', '„Haltbarkeit“: Der Bierfänger hält Boss-Schläge länger aus.'], pt: '#bArmor', next: 1 },
+    { t: ['Накопи пиво и купи любое улучшение. Не знаешь какое? Начни с «Силы»!', 'Save up beer and buy any upgrade. Not sure which? Start with “Power”!', 'Accumule de la bière et achète une amélioration. Tu hésites ? Commence par « Puissance » !', 'Spar Bier und kauf ein beliebiges Upgrade. Unsicher? Fang mit „Kraft“ an!'], done: () => S.power > 1 || S.auto || S.catYield || S.catArmor },
+    { t: ['Видишь? Купил одну штуку, и жизнь налаживается. В реальной жизни так же. Почти.', 'See? You bought one thing and life got better. Works like that in real life too. Almost.', 'Tu vois ? Tu achètes un truc et la vie s’améliore. Dans la vraie vie, c’est pareil. Presque.', 'Siehst du? Ein Ding gekauft, und das Leben wird besser. Im echten Leben auch. Fast.'], next: 1 },
+    { t: ['Кнопка «<» прячет панель улучшений, если она мешает.', 'The “<” button hides the upgrade panel if it gets in the way.', 'Le bouton « < » masque le panneau d’améliorations s’il te gêne.', 'Der Knopf „<“ blendet das Upgrade-Panel aus, wenn es stört.'], pt: '#bHide', next: 1 },
+    { t: ['В рюкзаке лежат предметы. Надеть можно три. Их роняют боссы, так что проси вежливо. Кулаками.', 'Your bag holds items. You can equip three. Bosses drop them, so ask nicely. With your fists.', 'Ton sac contient des objets. Tu peux en équiper trois. Ce sont les boss qui les lâchent, alors demande poliment. Avec les poings.', 'In deinem Rucksack liegen Gegenstände. Drei kannst du anlegen. Bosse lassen sie fallen, also frag höflich. Mit den Fäusten.'], pt: '#bBag', next: 1 },
+    { t: ['А в меню: навыки, ежедневные награды, статистика с достижениями и настройки.', 'The menu has perks, daily rewards, stats with achievements, and settings.', 'Dans le menu : compétences, récompenses quotidiennes, statistiques avec succès, et paramètres.', 'Im Menü findest du Fähigkeiten, tägliche Belohnungen, Statistiken mit Erfolgen und Einstellungen.'], pt: '#bMenu', next: 1 },
+    { t: ['За достижения, боссов и ежедневные награды дают медальки 🏅. Трать их на навыки в меню!', 'Achievements, bosses and daily rewards give you 🏅 medals. Spend them on perks in the menu!', 'Les succès, les boss et les récompenses quotidiennes te donnent des médailles 🏅. Dépense-les en compétences dans le menu !', 'Für Erfolge, Bosse und tägliche Belohnungen gibt es Medaillen 🏅. Gib sie im Menü für Fähigkeiten aus!'], next: 1 },
+    { t: ['Иногда пролетает золотой крокодил: тапни его, это жирный бонус. А если случится «Пивное безумие», тапай как в последний раз: взрывы ×2.', 'Sometimes a golden croc zooms by. Tap it, that’s a fat bonus. And if Beer Frenzy hits, tap like there’s no tomorrow: blasts ×2.', 'Parfois un crocodile doré passe en trombe : tape dessus, c’est un gros bonus. Et si la « Frénésie de bière » se déclenche, tape comme si c’était la dernière fois : explosions ×2.', 'Manchmal rast ein goldenes Krokodil vorbei: Tipp es an, das ist ein fetter Bonus. Und wenn der „Bierrausch“ losgeht, tipp, als gäbe es kein Morgen: Explosionen ×2.'], next: 1 },
+    { t: ['О, это же мой батя! Он - босс! У него есть полоска здоровья. Бей по нему тапами и сбивай бомбы, иначе бочка сломается!', 'Oh, that’s my dad! He’s the boss! He has a health bar. Tap him and shoot down the bombs, or your barrel breaks!', 'Oh, c’est mon papa ! C’est lui, le boss ! Il a une barre de vie. Tape-le et abats les bombes, sinon ton tonneau casse !', 'Oh, das ist mein Papa! Er ist der Boss! Er hat eine Lebensleiste. Tipp ihn an und schieß die Bomben ab, sonst geht dein Fass kaputt!'], wait: () => !!boss, pt: '#bossbar', done: () => Date.now() - tutT > 20000 },
+    { t: ['Перед сильной атакой босс замирает и трясётся, а над ним мигает ⚠️ с числом. Натапай столько раз, и атака сорвётся! А если бочка сломается, босс вылечится полностью, и ты потеряешь 30% пива.', 'Before a big attack the boss freezes and shakes, with a ⚠️ and a number blinking above it. Tap him that many times and the attack is broken! And if your barrel breaks, the boss heals fully and you lose 30% of your beer.', 'Avant une grosse attaque, le boss se fige et tremble, avec un ⚠️ et un chiffre qui clignotent au-dessus. Tape-le autant de fois et l’attaque est annulée ! Et si ton tonneau casse, le boss se soigne complètement et tu perds 30 % de ta bière.', 'Vor einem großen Angriff erstarrt der Boss und zittert, über ihm blinkt ein ⚠️ mit einer Zahl. Tipp ihn so oft an, dann ist der Angriff abgebrochen! Und wenn dein Fass kaputtgeht, heilt sich der Boss komplett und du verlierst 30 % deines Biers.'], next: 1 },
+    { t: ['Вот и всё, родной, что нужно знать. Удачи, пивовозвар! 🍺', 'That’s all you need to know, buddy. Good luck, brewmaster! 🍺', 'Voilà tout ce qu’il faut savoir, mon pote. Bonne chance, maître brasseur ! 🍺', 'Das ist alles, was du wissen musst, Kumpel. Viel Glück, Braumeister! 🍺'], next: 1 }
+];
+let tutT = 0, tutLast = -1, tutTxt = '', tutPos = 0, tutHold = 0, tutGo = false;
+const tutVis = sel => {
+    const e = document.querySelector(sel);
+    if (!e) return null;
+    let r = e.getBoundingClientRect();
+    if (e.id === 'score' || e.id === 'goal') { /* блок во всю ширину: целимся в сам текст */
+        const g = document.createRange(); g.selectNodeContents(e);
+        r = g.getBoundingClientRect();
+    }
+    return r.width > 0 && r.height > 0 ? r : null;
+};
+function tutLoop() {
+    const box = $('tut'), pt = $('tutPt');
+    const hide = () => { box.hidden = true; pt.hidden = true; };
+    if (paused || S.tut >= 99 || !TUT[S.tut]) {
+        hide();
+        if (S.tut < 99 && !TUT[S.tut]) { S.tut = 99; save(); }
+        return;
+    }
+    const st = TUT[S.tut];
+    if (st.wait && !st.wait()) { hide(); return; }
+    if (st.pt && !tutVis(st.pt) && st.next) { S.tut++; tutLast = -1; return; } /* цель скрыта: пропускаем шаг */
+    if (tutLast !== S.tut) { tutLast = S.tut; tutT = Date.now(); tutTxt = tx(st.t); tutPos = 0; tutHold = 0; tutGo = false; }
+    box.hidden = false;
+    if (tutPos < tutTxt.length) {
+        if (tutHold > 0) tutHold--;
+        else {
+            const ch = tutTxt[tutPos++];
+            if (/[.!?…]/.test(ch)) tutHold = 8; else if (/[,:;]/.test(ch)) tutHold = 4;
+            if (ch !== ' ' && tutPos % 2) sfx('blip');
+        }
+    }
+    /* текст рисуем каждый тик: иначе после клика «допечатать сразу» остаток фразы так и оставался скрытым */
+    $('tutTyped').textContent = tutTxt.slice(0, tutPos);
+    $('tutRest').textContent = tutTxt.slice(tutPos);
+    const typing = tutPos < tutTxt.length;
+    $('tutFace').classList.toggle('talk', typing && !RE);
+    $('tutNext').style.visibility = !typing && st.next ? 'visible' : 'hidden';
+    const r = st.pt && tutVis(st.pt);
+    if (r) {
+        const flip = r.right > innerWidth - 70;
+        pt.hidden = false;
+        pt.style.transform = flip ? 'scaleX(-1)' : '';
+        pt.style.left = (flip ? r.left - 38 : r.right + 4) + 'px';
+        pt.style.top = (r.top + r.height / 2 - 16) + 'px';
+    } else pt.hidden = true;
+    if (st.next ? tutGo : st.done()) { S.tut++; save(); }
+}
+$('tut').addEventListener('click', e => {
+    if (e.target.id === 'tutX') return;
+    const st = TUT[S.tut];
+    if (!st) return;
+    if (tutPos < tutTxt.length) tutPos = tutTxt.length; /* дописать фразу сразу */
+    else if (st.next) tutGo = true;
+});
+setInterval(tutLoop, 40);
+$('tutX').onclick = () => { S.tut = 99; $('tut').hidden = true; $('tutPt').hidden = true; save(); };
+$('cTut').onclick = () => { S.tut = 0; tutLast = -1; save(); show('menu'); };
+
+/* ---------- Реклама: Крок выглядывает из правого нижнего угла ---------- */
+const AD_CFG = {
+    firstMs: 300000,                 /* первое появление: через 5 минут после запуска (по часам, пауза и меню не задерживают) */
+    secondMs: 300000,                /* второе: ещё через 5 минут после первого */
+    laterMs: [600000, 720000],       /* дальше: раз в 10-12 минут (случайно в этом диапазоне) */
+    closeAfter: 5,                   /* через сколько секунд можно закрыть */
+    links: { youtube: 'https://www.youtube.com/', instagram: 'https://www.instagram.com/' }, /* ← сюда свои ссылки */
+    stripHideMs: 300000,             /* после закрытия крестиком лента не появляется 5 минут */
+    strip: true,                     /* тонкая рекламная лента в игре (можно выключить) */
+    render: null                     /* сюда потом код рекламы: render(контейнер) { ... } — пока рисуется заглушка */
+};
+/* время идёт по часам, пока вкладка открыта. Если срок настал во время паузы, меню, обучения или босса, реклама выезжает сразу, как только игрок вернётся в игру */
+let adOpen = false, adWait = 0, adCount = 0, adNext = AD_CFG.firstMs;
+const adSchedule = () => adCount === 0 ? AD_CFG.firstMs : adCount === 1 ? AD_CFG.secondMs
+    : AD_CFG.laterMs[0] + Math.random() * (AD_CFG.laterMs[1] - AD_CFG.laterMs[0]);
+function showAd() {
+    if (adOpen) return;
+    adOpen = true; paused = true; adCount++;
+    const txt = tx(['Извиняй, родной, на что-то жить надо.', 'Sorry, buddy, gotta pay the bills somehow.', 'Excuse-moi, mon pote, faut bien vivre.', 'Sorry, Kumpel, irgendwie muss man ja leben.']);
+    const typed = $('adTyped'), rest = $('adRest'), croc = $('adCroc'), slot = $('adSlot'), btn = $('adClose');
+    typed.textContent = ''; rest.textContent = txt;
+    slot.classList.remove('on'); btn.classList.remove('on'); btn.disabled = true;
+    $('ad').classList.add('in');
+    let pos = 0, hold = 0;
+    setTimeout(() => {
+        croc.classList.toggle('talk', !RE);
+        const iv = setInterval(() => {
+            if (hold > 0) { hold--; return; }
+            const ch = txt[pos++];
+            if (/[.!?…]/.test(ch)) hold = 8; else if (/[,:;]/.test(ch)) hold = 4;
+            if (ch !== ' ' && pos % 2) sfx('blip');
+            typed.textContent = txt.slice(0, pos); rest.textContent = txt.slice(pos);
+            if (pos >= txt.length) { clearInterval(iv); croc.classList.remove('talk'); setTimeout(revealAd, 500); }
+        }, 38);
+    }, 600);
+}
+function revealAd() {
+    const box = $('adContent');
+    box.innerHTML = '';
+    if (typeof AD_CFG.render === 'function') AD_CFG.render(box);
+    else box.innerHTML = '<div class="adPh"><b>РЕКЛАМА</b><span>здесь будет баннер 300×250</span></div>';
+    $('adSlot').classList.add('on');
+    const btn = $('adClose');
+    btn.classList.add('on'); btn.disabled = true;
+    let left = AD_CFG.closeAfter;
+    const label = () => btn.textContent = left > 0 ? tx(['Закрыть через ' + left, 'Close in ' + left, 'Fermer dans ' + left, 'Schließen in ' + left]) : tx(['✕ Закрыть', '✕ Close', '✕ Fermer', '✕ Schließen']);
+    label();
+    const iv = setInterval(() => { left--; label(); if (left <= 0) { clearInterval(iv); btn.disabled = false; } }, 1000);
+}
+$('adClose').onclick = () => {
+    if ($('adClose').disabled) return;
+    $('ad').classList.remove('in');
+    setTimeout(() => { $('adContent').innerHTML = ''; adOpen = false; adWait = 0; adNext = adSchedule(); paused = false; }, 600);
+};
+$('ad').addEventListener('pointerdown', e => e.stopPropagation());
+$('adContent').addEventListener('click', () => { adWait = 0; }); /* клик по самой рекламе: отсчёт до следующей начнётся заново */
+setInterval(() => {
+    if (document.hidden || adOpen) return;
+    adWait += 1000;
+    if (adWait >= adNext && !paused && S.tut >= 99 && !boss) showAd();
+}, 1000);
+
+const PROMOS = [
+    { e: '🐊', c: '#6be585', k: 'youtube', t: ['Крок зовёт на канал: пиво там льётся рекой (в основном мемы).', 'Croc invites you to the channel: beer flows like a river (mostly memes).'], b: ['Подписаться', 'Subscribe'] },
+    { e: '🏍️', c: '#ff8a5c', k: 'instagram', t: ['Байкер уже подписался. А ты чего ждёшь?', 'The Biker already subscribed. What are you waiting for?'], b: ['Присоединиться', 'Join'] },
+    { e: '💥', c: '#ffd24a', k: 'youtube', t: ['Взрывной контент! Загляни в наши соцсети.', 'Explosive content! Check out our socials.'], b: ['Смотреть', 'Watch'] },
+    { e: '🦐', c: '#ff6a9a', k: 'instagram', t: ['Креветка просит лайк. Не отказывай креветке.', 'The Shrimp is asking for a like. Don’t refuse the Shrimp.'], b: ['Лайк', 'Like'] },
+    { e: '🐊🏍️💥🦐', c: '#5cc8ff', k: 'youtube', fam: 1, t: ['Семейное фото! Вся банда в сборе и ждёт тебя.', 'Family photo! The whole gang is here waiting for you.'], b: ['К семье', 'Join the family'] }
+];
+let promoI = 0;
+const firstEmoji = e => { try { return [...new Intl.Segmenter().segment(e)][0].segment; } catch (x) { return e.slice(0, 2); } };
+const promoHTML = (p, cls = '') => `<div class="promo ${cls} ${p.fam ? 'fam' : ''}" style="--pc:${p.c}"><div class="pe">${p.e}</div><div class="pt">${tx(p.t)}</div><a class="pb" target="_blank" rel="noopener" href="${AD_CFG.links[p.k]}">${tx(p.b)}</a></div>`;
+/* окно Крока: баннеры идут по кругу, «семейное фото» замыкает круг */
+AD_CFG.render = box => { box.innerHTML = promoHTML(PROMOS[promoI++ % PROMOS.length]); };
+/* главное меню: мини-баннер сменяется раз в 6 секунд + ссылки на соцсети */
+function menuPromoTick() {
+    const m = $('menuPromo'); if (!m || $('menu').hidden) return;
+    try { PROMOS; } catch (e) { return; }
+    const p = PROMOS[promoI++ % PROMOS.length];
+    m.style.setProperty('--pc', p.c);
+    m.classList.toggle('fam', !!p.fam);
+    m.innerHTML = `<div class="pe">${p.e}</div><div class="pt">${tx(p.t)}</div><a class="pb" target="_blank" rel="noopener" href="${AD_CFG.links[p.k]}">${tx(p.b)}</a>`;
+    m.onclick = e => { if (e.target.tagName !== 'A') window.open(AD_CFG.links[p.k], '_blank', 'noopener'); };
+}
+function socLinks() {
+    $('mYt').href = AD_CFG.links.youtube; $('mIg').href = AD_CFG.links.instagram;
+    $('mYt').textContent = '▶ YouTube'; $('mIg').textContent = '📸 Instagram';
+}
+/* лента в игре: тонкая, по центру внизу, не на время босса, обучения, паузы и самой рекламы */
+let stripHideUntil = 0;
+$('strip').addEventListener('pointerdown', e => e.stopPropagation());
+$('stripX').onclick = () => { stripHideUntil = Date.now() + AD_CFG.stripHideMs; $('strip').dataset.t = ''; $('strip').classList.remove('on'); };
+function stripTick() {
+    const st = $('strip');
+    const show = AD_CFG.strip && !paused && !adOpen && !boss && S.tut >= 99 && Date.now() > stripHideUntil;
+    st.classList.toggle('on', show);
+    if (!show) return;
+    if (!st.dataset.t || Date.now() - st.dataset.t > 20000) {
+        const p = PROMOS[promoI++ % PROMOS.length];
+        st.dataset.t = Date.now();
+        $('stripLink').href = AD_CFG.links[p.k];
+        $('stripLink').innerHTML = `<span class="se">${firstEmoji(p.e)}</span><span>${tx(p.t)}</span><small>${tx(['реклама', 'ad'])}</small>`;
+    }
+}
+socLinks(); menuPromoTick();
+setInterval(menuPromoTick, 6000);
+setInterval(stripTick, 1000);
+$('warn').prepend($('menu').querySelector('.logo').cloneNode(true));
+
+let nextEv = 60;
+setInterval(() => {
+    if (paused) return;
+    S.st.time++;
+    checkAch();
+    samples.push(S.st.beer); if (samples.length > 12) samples.shift();
+    updateGoal();
+    if (COMBO.n && performance.now() - COMBO.last > 1500) { COMBO.n = 0; COMBO.mul = 1; $('combo').textContent = ''; }
+    if (--nextEv <= 0 && !boss) {
+        nextEv = 50 + Math.random() * 50;
+        const r = Math.random();
+        if (r < .3) { banner(t('evRain')); for (let i = 0; i < 12; i++) setTimeout(shrimp, i * 300); }
+        else if (r < .6) { banner(t('evGold')); golden(); }
+        else if (S.ng > 0 && r < .8) { skunkUntil = Date.now() + 20000; banner(tx(['Протухшая партия! 20 с: сбивай зелёные кружки 🤢', 'Spoiled batch! 20 s: tap the green mugs 🤢'])); }
+        else { frenzyUntil = Date.now() + 15000; banner(tx(EV.frenzy)); }
+    }
+}, 1000);
+setInterval(() => { if (!paused) save(); }, 10000);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !paused) save();
+    /* ушёл с вкладки: звук и музыка замирают, вернулся: продолжаются */
+    if (AC) { if (document.hidden) { if (AC.state === 'running') AC.suspend(); } else if (AC.state === 'suspended') AC.resume(); }
+});
+window.addEventListener('pagehide', () => { if (AC && AC.state === 'running') AC.suspend(); });
+
+applyCfg();
+cfgToUI();
+applyShop();
+applyLang();
+checkBoss();
+show('warn');
+</script>
+</body>
+</html>
