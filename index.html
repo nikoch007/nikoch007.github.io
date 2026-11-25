@@ -276,7 +276,9 @@
         #dlg { z-index: 200; background: rgba(0,0,0,.82); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
         #dlg .panel { width: min(360px, 90vw); box-sizing: border-box; background: #2a0d0d; border: 2px solid #ffd24a; border-radius: 16px; padding: 18px 16px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
         #dlgText { white-space: pre-line; margin: 0 0 14px; line-height: 1.45; font-size: 15px; }
-    </style>
+    
+#bulk{display:flex;gap:3px} #bulk button{flex:1;padding:5px 2px;text-align:center;font-weight:bold} #bulk button.sel{background:#ffd24a;color:#321800} #bag{width:min(310px,76vw);max-height:65vh;overscroll-behavior:contain} #bag button.loot{border-left:5px solid var(--rar);padding:9px} #bag button.on{outline:1px solid #7cff7c} #eventHud{font-size:12px;color:#ffe27a;margin-top:5px} #bhp{position:relative} #bhp:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 33%,#fff9 33%,#fff9 34%,transparent 34%,transparent 66%,#fff9 66%,#fff9 67%,transparent 67%);pointer-events:none} #collection{justify-content:flex-start;padding-top:24px} #collectionBody{width:min(420px,90vw);text-align:left} .re #bOver,.re .warnI,.re .dzone,.re .stun{animation:none!important} @media(max-height:500px){#shop{top:125px;max-height:calc(100vh - 130px);overflow:auto;touch-action:pan-y} .scr{justify-content:flex-start}}
+</style>
 </head>
 <body>
 <div id="ngv"></div><div id="bg"><svg id="bgS" viewBox="0 0 100 40" preserveAspectRatio="xMidYMin meet"></svg><svg id="bgG" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div>
@@ -284,7 +286,7 @@
         <div id="score">🍺 0</div>
         <div id="lvl"></div>
         <div id="bar"><div id="fill"></div></div>
-        <div id="goal"></div>
+        <div id="goal"></div><div id="eventHud"></div>
     </div>
     <div class="ui" id="hint" data-i="hint"></div>
     <div class="ui" id="strip"><a id="stripLink" target="_blank" rel="noopener"></a><button id="stripX" aria-label="close">✕</button></div>
@@ -296,7 +298,7 @@
     <div id="ad"><div id="adBox"><span id="adTyped"></span><span id="adRest" style="visibility:hidden"></span><div id="adSlot"><div id="adLbl">Реклама</div><div id="adContent"></div></div><button id="adClose" disabled></button></div><div id="adCroc"><span class="cr">🐊</span><span class="bm">🍺</span></div></div>
     <button class="ui" id="bHide" title="Скрыть или показать улучшения">&lt;</button>
     <div class="ui" id="shop">
-        <button id="bPow"></button>
+        <div id="bulk"><button data-n="1" class="sel">×1</button><button data-n="10">×10</button><button data-n="100">×100</button><button data-n="max">MAX</button></div><button id="bPow"></button>
         <button id="bAuto"></button>
         <button id="bYield"></button>
         <button id="bArmor"></button>
@@ -332,7 +334,7 @@
     <button class="mb" id="mNew" data-i="mNew"></button>
     <button class="mb" id="mDaily" data-i="mDaily"></button>
     <button class="mb" id="mPerks" data-i="mPerks"></button>
-    <button class="mb" id="mStats" data-i="mStats"></button>
+    <button class="mb" id="mStats" data-i="mStats"></button><button class="mb" id="mCollection"></button>
     <button class="mb" id="mSet" data-i="mSet"></button>
     <div class="mrow">
         <button class="mb" id="mExp" data-i="mExp"></button>
@@ -382,7 +384,7 @@
     <div class="panel" id="dyBody"></div>
     <button class="mb" id="dBack" data-i="back"></button>
 </div>
-<div class="scr" id="dlg" hidden>
+<div class="scr" id="collection" hidden><h2 id="collectionTitle"></h2><div id="collectionBody"></div><button class="mb" id="collectionBack" data-i="back"></button></div><div class="scr" id="dlg" hidden>
     <div class="panel">
         <p id="dlgText"></p>
         <div class="mrow"><button class="mb" id="dlgNo"></button><button class="mb danger" id="dlgYes"></button></div>
@@ -417,7 +419,7 @@ if (!Array.isArray(S.ach)) S.ach = [];
 if (!S.daily || typeof S.daily !== 'object') S.daily = freshS().daily;
 if (S.st.booms > 50 && !S.tut) S.tut = 99;
 let AWAY = S.last ? Math.max(0, (Date.now() - S.last) / 1000) : 0;
-const save = () => { try { S.last = Date.now(); localStorage.setItem('croc-save', JSON.stringify(S)); } catch (e) {} };
+let saveTimer=0; const flushSave=()=>{clearTimeout(saveTimer);saveTimer=0;try{S.last=Date.now();localStorage.setItem('croc-save',JSON.stringify(S));}catch(e){}}; const save=()=>{if(!saveTimer)saveTimer=setTimeout(flushSave,400);}; addEventListener('pagehide',flushSave); document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});
 
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -688,6 +690,12 @@ const QN = { booms: ['Сделать взрывов', 'Make blasts'], shrimp: ['
 
 /* ---------- Предметы ---------- */
 const ITEMS = [
+    {id:'gloves',e:'🧤',n:['Перчатки новичка','Rookie gloves','Gants de recrue','Anfängerhandschuhe'],st:'pow',v:1.15,tier:0},
+    {id:'boots',e:'🥾',n:['Ботинки байкера','Biker boots','Bottes de motard','Bikerstiefel'],st:'rep',v:1.6,tier:1},
+    {id:'shield',e:'🛡️',n:['Щит бармена','Bartender shield','Bouclier du barman','Barkeeper-Schild'],st:'dmg',v:.6,rare:true,tier:2},
+    {id:'ring',e:'💍',n:['Кольцо Кракена','Kraken ring','Anneau du Kraken','Krakenring'],st:'auto',v:1.8,rare:true,tier:3},
+    {id:'emperor',e:'👑',n:['Корона императора','Emperor crown','Couronne impériale','Kaiserkrone'],st:'all',v:1.8,rare:true,tier:4},
+    {id:'heart',e:'🔥',n:['Сердце апокалипсиса','Apocalypse heart','Cœur de l’apocalypse','Apokalypseherz'],st:'pow',v:2.5,rare:true,tier:5},
     { id: 'helm',   e: '🪖', n: ['Каска', 'Helmet', 'Casque', 'Helm'],                                   st: 'hp',   v: 1.4 },
     { id: 'clover', e: '🍀', n: ['Клевер', 'Clover', 'Trèfle', 'Kleeblatt'],                             st: 'mug',  v: 1.5 },
     { id: 'magnet', e: '🧲', n: ['Магнит', 'Magnet', 'Aimant', 'Magnet'],                                st: 'pow',  v: 1.3 },
@@ -701,6 +709,9 @@ const ITEMS = [
     { id: 'pumpkin', e: '🎃', n: ['Тыква-светильник', 'Jack-o’-lantern'], st: 'all', v: 1.3, season: 'halloween' },
     { id: 'tree',    e: '🎄', n: ['Ёлка', 'Fir tree'],                    st: 'mug', v: 1.6, season: 'winter' }
 ];
+const rarity = it => it.tier ?? (it.rare ? 3 : it.every ? 2 : it.season ? 2 : 1);
+const rarityColors=['#aaa','#6be585','#5cc8ff','#c08cff','#ffbf45','#ff6262'];
+const rarityName=it=>tx([['Обычный','Common','Commun','Gewöhnlich'],['Необычный','Uncommon','Inhabituel','Ungewöhnlich'],['Редкий','Rare','Rare','Selten'],['Эпический','Epic','Épique','Episch'],['Легендарный','Legendary','Légendaire','Legendär'],['Мифический','Mythic','Mythique','Mythisch']][rarity(it)]);
 const iv = it => { const L = S.ilv[it.id] || 0; return it.v >= 1 ? 1 + (it.v - 1) * (1 + 0.5 * L) : Math.max(.3, 1 - (1 - it.v) * (1 + 0.3 * L)); };
 const byId = id => ITEMS.find(i => i.id === id);
 const runtime = {};
@@ -786,9 +797,9 @@ function drawSlots() {
 }
 function drawBag() {
     $('bag').innerHTML = S.items.length
-        ? S.items.map(id => {
+        ? S.items.filter(id=>byId(id)).slice().sort((a,b)=>rarity(byId(b))-rarity(byId(a))).map(id => {
             const it = byId(id), c = S.cnt[id] || 0, lv = S.ilv[id] || 0;
-            let h = `<button data-id="${id}" title="${idesc(it)}" class="${S.equip.includes(id) ? 'on' : ''}">${it.e}${it.rare ? '★' : ''} <b>${iname(it)}</b>${c ? ` (+${c})` : ''}<br><small>${idesc(it)}</small></button>`;
+            let h = `<button data-id="${id}" title="${idesc(it)}" style="--rar:${rarityColors[rarity(it)]}" class="loot ${S.equip.includes(id) ? 'on' : ''}">${it.e}${it.rare ? '★' : ''} <b>${iname(it)}</b>${c ? ` (+${c})` : ''}<br><small style="color:${rarityColors[rarity(it)]}">${rarityName(it)}</small><br><small>${idesc(it)}${S.equip.filter(x=>x!==id&&byId(x)?.st===it.st).map(x=>` · ↔ ${byId(x).e} ×${iv(byId(x)).toFixed(2)}`).join('')}</small></button>`;
             if (c >= 2 && lv < 5) h += `<button data-fuse="${id}" class="fuse">⚗ 2 → ★${lv + 1}</button>`;
             return h;
         }).join('')
@@ -808,12 +819,13 @@ function toggleEquip(id) {
 function dropItem(from) {
     const wantRare = Math.random() < .15 + 0.03 * pk('luckP');
     const pool = ITEMS.filter(i => (!i.season || i.season === season()) && !!i.rare === wantRare);
-    const it = pool[Math.floor(Math.random() * pool.length)];
-    const tg = $('bBag').getBoundingClientRect();
+    const weights = pool.map(i=>[10,8,5,3,1,.35][rarity(i)]); let roll=Math.random()*weights.reduce((a,b)=>a+b,0); const it=pool.find((i,j)=>(roll-=weights[j])<0)||pool[0];
+    const owner=S; const tg = $('bBag').getBoundingClientRect();
     const m = el('mug', it.e, from.left, from.top);
     m.style.fontSize = 48 * SC + 'px';
     m.animate([{ transform: 'translate(0, 0) scale(1.6)' }, { transform: `translate(${tg.left - from.left}px, ${tg.top - from.top}px) scale(1)` }], { duration: 1500, easing: 'ease-in' }).onfinish = () => {
         m.remove();
+        if(S!==owner)return;
         if (S.items.includes(it.id)) { S.cnt[it.id] = (S.cnt[it.id] || 0) + 1; gain(25 * level(), 0, 0, true); setTimeout(() => banner(t('dup', it.e)), 2300); drawBag(); save(); }
         else { S.items.push(it.id); setTimeout(() => banner(t('newItem', it.e + (it.rare ? '★' : ''), iname(it))), 2300); drawBag(); save(); }
     };
@@ -912,10 +924,15 @@ function drawBg(lv) {
     setTimeout(apply, 500);
 }
 
+let eventLeft=0,eventKind=-1,mini=null;
 let shownLevel = level();
 let boss = null;
 let bossNext = null; /* таймер появления следующей волны босса */
 
+let bulkMode='1';
+const upgrades={bPow:['power',powCost],bAuto:['auto',autoCost],bYield:['catYield',yieldCost],bArmor:['catArmor',armorCost]};
+function quote(id){const [k,c]=upgrades[id], old=S[k];let n=0,total=0,limit=bulkMode==='max'?1000:Number(bulkMode);try{while(n<limit){const v=c();if(!Number.isFinite(v)||total+v>S.beers)break;total+=v;n++;S[k]++;}}finally{S[k]=old;}return {n,total};}
+const fmt=n=>Math.abs(n)<10000?Math.round(n).toLocaleString(CFG.lang):new Intl.NumberFormat(CFG.lang,{notation:'compact',maximumFractionDigits:2}).format(n);
 function shopBtn(id, icon, str, lvl, cost) {
     const m = str.match(/^(.*?)\s*:\s*(.*)$/), name = m ? m[1] : str, delta = m ? m[2] : '';
     const b = $(id);
@@ -931,7 +948,7 @@ function shopBtn(id, icon, str, lvl, cost) {
     set('ic', P.ic, icon); set('nm', P.nm, name);
     set('lv', P.lv, `${tx(['ур.', 'Lv'])} ${lvl}`);
     set('dl', P.dl, delta.replace('→', '<span class="ar">▶</span>'), 1);
-    set('cs', P.cs, `🍺 ${cost.toLocaleString()}`);
+    const q=quote(id); set('cs', P.cs, `🍺 ${fmt(q.total||cost)}${bulkMode!=='1'?' ×'+q.n:''}`);
     const w = Math.min(100, S.beers / cost * 100) + '%';
     if (P.c.w !== w) { P.c.w = w; P.bar.style.width = w; }
     const dis = S.beers < cost;
@@ -940,7 +957,7 @@ function shopBtn(id, icon, str, lvl, cost) {
 }
 function render() {
     const lv = level(), nx = at(lv + 1);
-    $('score').textContent = '🍺 ' + S.beers + (S.gold ? '  🏅' + S.gold : '');
+    $('score').textContent = '🍺 ' + fmt(S.beers) + (S.gold ? '  🏅' + S.gold : '');
     $('lvl').textContent = (S.ng ? `NG+${S.ng} · ` : '') + lvTitle(lv) + (gated() ? '. ' + t('beatBoss') : ` (${t('toNext', nx - S.total)})`);
     $('fill').style.width = gated() ? '100%' : ((S.total - at(lv)) / (nx - at(lv)) * 100) + '%';
     document.body.style.background = lvBg(lv);
@@ -968,10 +985,11 @@ function banner(text) {
 }
 
 function gain(n, x, y, quiet) {
+    if(eventLeft>0 && eventKind===2) n*=2;
     n = Math.max(1, Math.round(n * mod('all') * (season() ? 1.25 : 1) * (1 + 0.04 * pk('beerP'))));
     S.beers += n; S.total += n; S.st.beer += n;
-    if (!quiet) {
-        const p = el('plus', '+' + n, x, y);
+    if (!quiet && Number.isFinite(x) && Number.isFinite(y) && document.querySelectorAll('.plus').length<35) {
+        const p = el('plus', '+' + fmt(n), x, y);
         p.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-50px)', opacity: 0 }], { duration: 800 }).onfinish = () => p.remove();
     }
     if (level() > shownLevel) {
@@ -1109,7 +1127,7 @@ function hitBoss(e) {
         return;
     }
     boss.lastHit = Date.now();
-    boss.hp = Math.max(0, boss.hp - Math.round(blast() * (1 + 0.1 * pk('bossP')) * (boss.mod === 'armored' ? .7 : 1) * (overMul() > 1 ? 2 : 1)));
+    boss.hp = Math.max(0, boss.hp - Math.round(blast() * (1 + 0.1 * pk('bossP')) * (boss.mod === 'armored' ? .7 : 1) * (overMul() > 1 ? 2 : 1) * (Date.now()<boss.stunUntil?2:1) * (Math.random()<.04*pk('crit')?3:1)));
     if (!RE) boss.d.firstElementChild.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 120 });
     gain(blast() * 5, e.clientX, e.clientY);
     setPhase();
@@ -1147,7 +1165,7 @@ const ATXT = {
     tentacle: ['Щупальца с флангов!', 'Tentacles from the sides!'], ram: ['Таран по бочке! Сбей байк!', 'Ram! Knock the bike away!'], tires: ['Град шин!', 'Tire hail!']
 };
 const STUN = ['Атака сорвана! Бонус!', 'Attack broken! Bonus!'];
-const bt = (fn, ms) => { const id = setTimeout(() => { if (boss) fn(); }, ms); if (boss) boss.tos.push(id); return id; };
+const bt = (fn, ms) => { const owner=boss; const run=()=>{if(!owner||boss!==owner)return;if(paused){const retry=setTimeout(run,100);owner.tos.push(retry);}else fn();};const id=setTimeout(run,ms);if(owner)owner.tos.push(id);return id; };
 const catR = () => $('catcher').getBoundingClientRect();
 const bossC = () => { const r = boss.d.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.bottom }; };
 const bDmg = m => (12 + boss.L * 0.6) * (1 + 0.8 * S.ng) * m * [1, 1.2, 1.4][boss.phase - 1];
@@ -1379,7 +1397,7 @@ function chargeHit() {
     if (boss.warnEl) boss.warnEl.textContent = '⚠️' + Math.max(0, c.need - c.got);
     if (c.got < c.need) return;
     boss.interrupt(); boss.charge = null; boss.busy = false; boss.atk = null; boss.chained = false;
-    boss.stunUntil = Date.now() + 2200; boss.nextAt = boss.t + atkGap();
+    boss.shield=false; boss.d.style.filter=''; boss.stunUntil = Date.now() + 2200; boss.nextAt = boss.t + atkGap();
     gain(20 * boss.L); sfx('win'); banner(tx(STUN));
     const st = document.createElement('span'); st.className = 'stun'; st.textContent = '💫'; boss.d.appendChild(st);
     bt(() => st.remove(), 2000);
@@ -1417,7 +1435,7 @@ function bossTick() {
     bossAI();
     if (boss.t % Math.max(2, Math.round([7, 5, 3][boss.phase - 1] * (boss.mod === 'berserk' ? .65 : 1))) === 0) dropBomb();
     const c = boss.phase === 2 ? 16 : 12;
-    const sh = boss.phase >= 2 && boss.t >= c && boss.t % c < 3;
+    const sh = Date.now()>=boss.stunUntil && boss.phase >= 2 && boss.t >= c && boss.t % c < 3;
     if (sh !== boss.shield) {
         boss.shield = sh;
         boss.d.style.filter = sh && !RE ? 'drop-shadow(0 0 18px #5cf) drop-shadow(0 0 6px #fff)' : '';
@@ -1458,7 +1476,7 @@ function dropBomb() {
 
 function updateBossBar() {
     $('bname').textContent = `${boss.shield ? '🛡️ ' : ''}${boss.name}${boss.waves > 1 ? ` (${boss.wave}/${boss.waves})` : ''}${boss.mod ? ' ' + MODI[boss.mod] : ''}${'🔥'.repeat(boss.phase - 1)}: ${Math.max(0, boss.hp)} / ${boss.hpMax}`;
-    $('bfill').style.width = Math.max(0, boss.hp / boss.hpMax * 100) + '%';
+    $('bfill').style.width = Math.max(0, boss.hp / boss.hpMax * 100) + '%'; $('bname').textContent += ` · ${Math.ceil(boss.hp/boss.hpMax*100)}% · ${boss.phase}/3`;
 }
 
 function defeatBoss() {
@@ -1521,6 +1539,7 @@ $('bag').onclick = e => {
     toggleEquip(b.dataset.id);
 };
 function clearScene() {
+    eventLeft=0; eventKind=-1; mini=null; $('eventHud').textContent='';
     if (boss) { killBossFx(); clearInterval(boss.timer); clearInterval(boss.tick); boss = null; }
     clearTimeout(bossNext); bossNext = null;
     $('bossbar').style.display = 'none';
@@ -1683,7 +1702,7 @@ setInterval(() => {
 }, 250);
 
 /* ---------- Меню, настройки, статистика ---------- */
-const SCREENS = ['warn', 'menu', 'settings', 'stats', 'perks', 'daily'];
+const SCREENS = ['warn', 'menu', 'settings', 'stats', 'perks', 'daily', 'collection'];
 const show = id => SCREENS.forEach(x => $(x).hidden = x !== id);
 const hasSave = () => { try { return !!localStorage.getItem('croc-save'); } catch (e) { return false; } };
 function updateMenu() {
@@ -2105,10 +2124,13 @@ setInterval(menuPromoTick, 6000);
 setInterval(stripTick, 1000);
 $('warn').prepend($('menu').querySelector('.logo').cloneNode(true));
 
+const eventNames=[['Пивной дождь','Beer rain','Pluie de bière','Bierregen'],['Нашествие','Invasion','Invasion','Invasion'],['Золотая лихорадка ×2','Gold rush ×2','Ruée vers l’or ×2','Goldrausch ×2'],['НЛО','UFO','OVNI','UFO'],['Искажение времени','Time warp','Distorsion temporelle','Zeitverzerrung'],['Кровавая луна','Blood moon','Lune de sang','Blutmond']];
+function startExtraEvent(){eventKind=Math.floor(Math.random()*eventNames.length);eventLeft=20;banner(tx(eventNames[eventKind]));if(eventKind===3){const d=el('shrimp','🛸',innerWidth*.5-30,innerHeight*.3);d.style.fontSize='54px';mini={d,hp:8+S.ng*2};d.onclick=e=>{e.stopPropagation();if(paused||!mini||mini.d!==d)return;if(--mini.hp<=0){d.remove();mini=null;gain(150*level(),e.clientX,e.clientY);S.gold++;save();banner('🛸 +🏅');}else d.textContent='🛸 '+mini.hp;};}}
+function extraTick(){if(eventLeft<=0)return; $('eventHud').textContent=tx(eventNames[eventKind])+' · '+eventLeft+'s';if(eventKind===0||eventKind===1||eventKind===5){shrimp();if(eventKind!==0)shrimp();}if(eventKind===4)boom(innerWidth*.5,innerHeight*.45,false);if(eventKind===5&&eventLeft%5===0)golden();if(--eventLeft===0){if(mini)mini.d.remove();mini=null;eventKind=-1;$('eventHud').textContent='';}}
 let nextEv = 60;
 setInterval(() => {
     if (paused) return;
-    S.st.time++;
+    S.st.time++; extraTick();
     checkAch();
     samples.push(S.st.beer); if (samples.length > 12) samples.shift();
     updateGoal();
@@ -2116,8 +2138,9 @@ setInterval(() => {
     if (--nextEv <= 0 && !boss) {
         nextEv = 50 + Math.random() * 50;
         const r = Math.random();
-        if (r < .3) { banner(t('evRain')); for (let i = 0; i < 12; i++) setTimeout(shrimp, i * 300); }
-        else if (r < .6) { banner(t('evGold')); golden(); }
+        if (r < .55) { startExtraEvent(); }
+        else if (r < .65) { banner(t('evRain')); for (let i = 0; i < 12; i++) setTimeout(shrimp, i * 300); }
+        else if (r < .75) { banner(t('evGold')); golden(); }
         else if (S.ng > 0 && r < .8) { skunkUntil = Date.now() + 20000; banner(tx(['Протухшая партия! 20 с: сбивай зелёные кружки 🤢', 'Spoiled batch! 20 s: tap the green mugs 🤢'])); }
         else { frenzyUntil = Date.now() + 15000; banner(tx(EV.frenzy)); }
     }
@@ -2130,6 +2153,11 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { if (AC && AC.state === 'running') AC.suspend(); });
 
+$('bulk').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;bulkMode=b.dataset.n;for(const x of $('bulk').children)x.classList.toggle('sel',x===b);render();};
+for(const [id,[k]] of Object.entries(upgrades)) $(id).onclick=()=>{if(paused)return;const q=quote(id);if(!q.n)return;S.beers-=q.total;S[k]+=q.n;if(id==='bArmor'&&!C.broken)C.hp=Math.min(catMax(),C.hp+40*UM()*q.n);sfx('buy');render();drawCatcher();save();};
+function collection(){ $('collectionTitle').textContent=tx(['Коллекции','Collections','Collections','Sammlungen']);$('collectionBody').innerHTML=[['🐊',RIDERS.map(x=>x[1])],['🦐',FALLERS.map(x=>x[0])],['👹',BOSSES.map(x=>x[0])]].map(([e,a])=>`<div class="card"><h3>${e} ${a.filter(x=>S.seen[x]).length}/${a.length}</h3><p class="bst">${a.map(x=>S.seen[x]?x:'❔').join(' ')}</p></div>`).join('')+`<div class="card"><h3>🎒 ${S.items.length}/${ITEMS.length}</h3>${ITEMS.map(i=>`<p style="color:${rarityColors[rarity(i)]}">${S.items.includes(i.id)?i.e+' '+iname(i):'❔ '+rarityName(i)}</p>`).join('')}</div>`;show('collection');}
+$('mCollection').onclick=collection;$('collectionBack').onclick=()=>show('menu');
+const oldLang=applyLang;applyLang=function(){oldLang();$('mCollection').textContent='📚 '+tx(['Коллекции','Collections','Collections','Sammlungen']);};
 applyCfg();
 cfgToUI();
 applyShop();
