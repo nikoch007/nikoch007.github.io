@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <title>Beer Brawl</title>
+    <title>Brewpocalypse</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%20120%27%3E%3Cpath%20d%3D%27M30%2040h52v58a10%2010%200%200%201-10%2010H40a10%2010%200%200%201-10-10z%27%20fill%3D%27%23ffb400%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%274%27/%3E%3Cpath%20d%3D%27M82%2052h10a13%2013%200%200%201%200%2034H82%27%20fill%3D%27none%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%276%27/%3E%3Ccircle%20cx%3D%2738%27%20cy%3D%2736%27%20r%3D%2712%27%20fill%3D%27%23fff%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%273%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2728%27%20r%3D%2715%27%20fill%3D%27%23fff%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%273%27/%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2736%27%20r%3D%2712%27%20fill%3D%27%23fff%27%20stroke%3D%27%236b3300%27%20stroke-width%3D%273%27/%3E%3Crect%20x%3D%2732%27%20y%3D%2738%27%20width%3D%2748%27%20height%3D%278%27%20fill%3D%27%23fff%27/%3E%3C/svg%3E">
     <meta name="theme-color" content="#5a0000">
     <style>
@@ -150,6 +150,7 @@
         #menu .mb:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.18); }
         #menu .mb:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--d), 0 3px 6px rgba(0,0,0,.45); filter: brightness(1.05); }
         #menu .mb:disabled { filter: grayscale(1); box-shadow: 0 3px 0 #333; }
+        #gpReward[hidden] { display:none !important; }
         #menu .mb { flex-shrink: 0; } /* в колонке с прокруткой кнопка с overflow:hidden сжималась и обрезала текст */
         #menu #mCont { --c: #5a2a00; --d: #4a2000; font-size: clamp(15px, 4.8vw, 18px); line-height: 1.2; font-weight: 900; color: #3a1a00; padding: 15px 12px 13px; overflow: hidden; background: linear-gradient(#ffe27a, #ffb400 55%, #e07400); border-color: #5a2a00; animation: menuPop .45s .05s backwards, beerGlow 2.4s ease-in-out .6s infinite; }
         #menu #mCont::before { content: '🍺 '; }
@@ -177,7 +178,7 @@
         .logo svg { animation: bob 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
         @keyframes bob { 50% { transform: translateY(-6px); } }
         .re .logo svg { animation: none; }
-        .ltitle { font-size: clamp(30px, 9vw, 52px); font-weight: 900; letter-spacing: 1px; line-height: 1.05; background: linear-gradient(#fff6b0, #ffb400 60%, #e06a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #5a2a00) drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+        .ltitle { white-space: pre-line; max-width: calc(100vw - 32px); font-size: clamp(19px, 6.1vw, 46px); font-weight: 900; letter-spacing: 1px; line-height: 1.05; background: linear-gradient(#fff6b0, #ffb400 60%, #e06a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #5a2a00) drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
         .lsub { font-size: 26px; letter-spacing: 6px; }
         .mrow { display: flex; gap: 8px; width: min(320px, 86vw); }
         .mrow .mb { width: auto; flex: 1; font-size: 14px; padding: 10px 6px; }
@@ -278,6 +279,18 @@
         #dlgText { white-space: pre-line; margin: 0 0 14px; line-height: 1.45; font-size: 15px; }
     
 #bulk{display:flex;gap:3px} #bulk button{flex:1;padding:5px 2px;text-align:center;font-weight:bold} #bulk button.sel{background:#ffd24a;color:#321800} #bag{width:min(310px,76vw);max-height:65vh;overscroll-behavior:contain} #bag button.loot{border-left:5px solid var(--rar);padding:9px} #bag button.on{outline:1px solid #7cff7c} #eventHud{font-size:12px;color:#ffe27a;margin-top:5px} #bhp{position:relative} #bhp:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 33%,#fff9 33%,#fff9 34%,transparent 34%,transparent 66%,#fff9 66%,#fff9 67%,transparent 67%);pointer-events:none} #collection{justify-content:flex-start;padding-top:24px} #collectionBody{width:min(420px,90vw);text-align:left} .re #bOver,.re .warnI,.re .dzone,.re .stun{animation:none!important} @media(max-height:500px){#shop{top:125px;max-height:calc(100vh - 130px);overflow:auto;touch-action:pan-y} .scr{justify-content:flex-start}}
+
+#achToast { position:fixed; z-index:65; top:calc(8px + env(safe-area-inset-top)); left:50%; width:min(330px, 36vw); box-sizing:border-box; transform:translate(-50%, -130%); opacity:0; pointer-events:none; display:flex; align-items:center; gap:10px; padding:10px; background:linear-gradient(135deg,#253544,#151d27); border:1px solid #61778a; border-radius:8px; box-shadow:0 5px 18px #0009; transition:transform .3s ease,opacity .3s ease; color:#fff; }
+#achToast.on { transform:translate(-50%,0); opacity:1; }
+#achToastIcon { flex:none; display:grid; place-items:center; width:44px; height:44px; background:#111a24; border:1px solid #d5ad50; border-radius:6px; font-size:27px; }
+#achToastText { min-width:0; flex:1; text-align:left; }
+#achToastLabel { color:#9eb9d0; font-size:10px; }
+#achToastName { font-size:14px; font-weight:800; overflow-wrap:anywhere; }
+#achToastDesc { font-size:11px; color:#d0d8e0; overflow-wrap:anywhere; }
+#achToastReward { color:#ffd24a; font-size:11px; margin-top:3px; }
+body:has(#achToast.on) #combo { top:calc(112px + env(safe-area-inset-top)); }
+@media(max-width:640px) { #achToast { width:min(310px, 70vw); top:calc(65px + env(safe-area-inset-top)); } #achToastIcon { width:34px;height:34px;font-size:22px; } body:has(#achToast.on) #combo { top:calc(165px + env(safe-area-inset-top)); } }
+.re #achToast { transition:none; }
 </style>
 </head>
 <body>
@@ -289,13 +302,12 @@
         <div id="goal"></div><div id="eventHud"></div>
     </div>
     <div class="ui" id="hint" data-i="hint"></div>
-    <div class="ui" id="strip"><a id="stripLink" target="_blank" rel="noopener"></a><button id="stripX" aria-label="close">✕</button></div>
     <div class="ui" id="banner"></div>
     <div class="ui" id="bossbar"><div id="bname"></div><div id="bhp"><div id="bfill"></div></div><div id="bflavor"></div></div>
     <div class="ui" id="combo"></div>
+<div id="achToast" role="status" aria-live="polite"><div id="achToastIcon"></div><div id="achToastText"><div id="achToastLabel"></div><div id="achToastName"></div><div id="achToastDesc"></div><div id="achToastReward"></div></div></div>
     <div class="ui" id="tut" hidden><div id="tutFace"><span class="cr">🐊</span><span class="bm">🍺</span></div><div id="tutBody"><span id="tutTyped"></span><span id="tutRest" style="visibility:hidden"></span></div><span id="tutNext">▶</span><button id="tutX">✕</button></div>
     <div id="tutPt" hidden><span>👈</span></div>
-    <div id="ad"><div id="adBox"><span id="adTyped"></span><span id="adRest" style="visibility:hidden"></span><div id="adSlot"><div id="adLbl">Реклама</div><div id="adContent"></div></div><button id="adClose" disabled></button></div><div id="adCroc"><span class="cr">🐊</span><span class="bm">🍺</span></div></div>
     <button class="ui" id="bHide" title="Скрыть или показать улучшения">&lt;</button>
     <div class="ui" id="shop">
         <div id="bulk"><button data-n="1" class="sel">×1</button><button data-n="10">×10</button><button data-n="100">×100</button><button data-n="max">MAX</button></div><button id="bPow"></button>
@@ -330,20 +342,14 @@
     </div>
     <div id="mInfo"></div>
     <div class="small" id="mSeason"></div>
+    <button class="mb" id="gpReward" hidden></button>
     <button class="mb" id="mCont" data-i="mCont"></button>
     <button class="mb" id="mNew" data-i="mNew"></button>
     <button class="mb" id="mDaily" data-i="mDaily"></button>
     <button class="mb" id="mPerks" data-i="mPerks"></button>
     <button class="mb" id="mStats" data-i="mStats"></button><button class="mb" id="mCollection"></button>
     <button class="mb" id="mSet" data-i="mSet"></button>
-    <div class="mrow">
-        <button class="mb" id="mExp" data-i="mExp"></button>
-        <button class="mb" id="mImp" data-i="mImp"></button>
-    </div>
-    <input type="file" id="fImp" accept=".json,application/json" hidden>
-    <a class="mb" id="mDon" data-i="mDon" target="_blank" rel="noopener"></a>
-    <div class="promo mini" id="menuPromo"></div>
-    <div id="socRow"><a class="mb" id="mYt" target="_blank" rel="noopener"></a><a class="mb" id="mIg" target="_blank" rel="noopener"></a></div>
+
     <p class="small" data-i="warnShort"></p>
 </div>
 <div class="scr" id="settings" hidden>
@@ -391,7 +397,6 @@
     </div>
 </div>
 <script>
-const DONATE_URL = 'https://www.donationalerts.com/r/nikoch_07'; // TODO: впиши свою ссылку DonationAlerts
 const FIRST = [
     ['Подвал', 'rgb(146,0,0)'], ['Гараж', 'rgb(110,20,60)'], ['Трасса', 'rgb(60,25,110)'],
     ['Апокалипсис', 'rgb(45,12,0)'], ['Космос', 'rgb(8,10,60)']
@@ -433,7 +438,14 @@ try { Object.assign(CFG, JSON.parse(localStorage.getItem('croc-cfg') || '{}')); 
 const saveCfg = () => { try { localStorage.setItem('croc-cfg', JSON.stringify(CFG)); } catch (e) {} };
 const LI = () => Math.max(0, LANGS.indexOf(CFG.lang));
 let RE = CFG.reduced;
+let menuPaused = true, platformPaused = false, adOpen = false, gpSDK = null;
 let paused = true;
+function syncPlatformPause(){
+  paused = menuPaused || !$('dlg').hidden || platformPaused || adOpen || document.hidden || !document.hasFocus();
+  if(AC){ if(platformPaused || adOpen || document.hidden || !document.hasFocus()) AC.suspend().catch(()=>{}); else if(AC.state==='suspended') AC.resume().catch(()=>{}); }
+  document.querySelectorAll('.a').forEach(el=>el.getAnimations().forEach(a=>{if(paused && a.playState==='running'){a.gpPaused=true;a.pause();}else if(!paused && a.gpPaused){a.gpPaused=false;a.play();}}));
+}
+
 const ECON = () => [0.6, 1, 1.7][CFG.econ] || 1;
 
 const T = {
@@ -448,12 +460,19 @@ const T = {
         '🔞 18+ · Dieses Spiel enthält humorvolle Darstellungen von Bier und Alkohol. Es fordert nicht zum Trinken auf und ist für Spieler ab 18 Jahren (oder dem gesetzlichen Mindestalter Ihres Landes) gedacht. Übermäßiger Alkoholkonsum gefährdet Ihre Gesundheit. Trinken Sie nicht am Steuer, in der Schwangerschaft oder bei Medikamenteneinnahme. Wenn es Ihnen schwerfällt, Ihren Konsum zu kontrollieren, sprechen Sie mit einem Arzt.'],
     warnBtn: ['Понятно, продолжить', 'I understand', 'J’ai compris', 'Verstanden'],
     warnShort: ['⚠️ В игре есть вспышки (можно включить «Снижение визуальных эффектов» в настройках). 🔞 18+: игра упоминает алкоголь. Чрезмерное употребление алкоголя вредит здоровью.', '⚠️ Flashing effects (enable “Reduced visual effects” in Settings if needed). 🔞 18+: the game references alcohol. Excessive drinking is harmful to your health.', '⚠️ Effets lumineux (activez « Effets visuels réduits » dans les paramètres si besoin). 🔞 18+ : le jeu évoque l’alcool. L’abus d’alcool est dangereux pour la santé.', '⚠️ Blitzeffekte (bei Bedarf „Reduzierte visuelle Effekte“ in den Einstellungen aktivieren). 🔞 18+: Das Spiel erwähnt Alkohol. Übermäßiger Alkoholkonsum gefährdet die Gesundheit.'],
-    mCont: ['Продолжить Beer Brawl', 'Continue Beer Brawl', 'Continuer Beer Brawl', 'Beer Brawl fortsetzen'],
+    mCont: ['Продолжить игру', 'Continue game', 'Continuer la partie', 'Spiel fortsetzen'],
     mNew: ['Новая игра', 'New game', 'Nouvelle partie', 'Neues Spiel'],
     mSet: ['Настройки', 'Settings', 'Paramètres', 'Einstellungen'],
     mStats: ['Статистика и достижения', 'Stats & achievements', 'Stats et succès', 'Statistik & Erfolge'],
     mDon: ['❤️ Поддержать разработчика', '❤️ Support the developer', '❤️ Soutenir le développeur', '❤️ Entwickler unterstützen'],
     mInfo: ['Уровень {0} · 🍺 {1} · прогресс {2}%', 'Level {0} · 🍺 {1} · progress {2}%', 'Niveau {0} · 🍺 {1} · progression {2} %', 'Level {0} · 🍺 {1} · Fortschritt {2} %'],
+    rewardReady: ['▶ Реклама (+150%): +{0} 🍺', '▶ Watch ad (+150%): +{0} 🍺', '▶ Publicité (+150 %) : +{0} 🍺', '▶ Werbung (+150 %): +{0} 🍺'],
+    rewardWait: ['⏳ Следующая награда через {0}', '⏳ Next reward in {0}', '⏳ Prochaine récompense dans {0}', '⏳ Nächste Belohnung in {0}'],
+    rewardLoading: ['⏳ Реклама загружается…', '⏳ Ad is playing…', '⏳ Publicité en cours…', '⏳ Werbung läuft…'],
+    rewardUnavailable: ['Реклама пока недоступна', 'Ad currently unavailable', 'Publicité indisponible', 'Werbung momentan nicht verfügbar'],
+    rewardCancelled: ['Реклама не завершена — без награды', 'Ad not completed — no reward', 'Publicité non terminée — aucune récompense', 'Werbung nicht abgeschlossen — keine Belohnung'],
+    rewardEmpty: ['Сначала заработай немного пива', 'Earn some beer first', 'Gagnez d’abord de la bière', 'Verdiene zuerst etwas Bier'],
+    rewardHint: ['Награда: +150% от текущего запаса пива. Повторный просмотр через 15 минут.', 'Reward: +150% of your current beer balance. Available again in 15 minutes.', 'Récompense : +150 % de votre réserve actuelle de bière. À nouveau disponible dans 15 minutes.', 'Belohnung: +150 % deines aktuellen Biervorrats. In 15 Minuten wieder verfügbar.'],
     mNoSave: ['Сохранения нет', 'No save yet', 'Aucune sauvegarde', 'Kein Spielstand'],
     yes: ['Да', 'Yes', 'Oui', 'Ja'],
     no: ['Отмена', 'Cancel', 'Annuler', 'Abbrechen'],
@@ -469,7 +488,7 @@ const T = {
     sBoom: ['Звук взрывов', 'Explosion sound', 'Son des explosions', 'Explosionsgeräusch'],
     sFx: ['Взрывов автоподрыва на экране', 'Auto-blast explosions shown', 'Explosions d’auto-explosion affichées', 'Angezeigte Auto-Sprengungen'],
     sFxNote: ['Меняет только картинку (взрывов в секунду). Пиво считается по реальной скорости автоподрыва. Если игра тормозит, уменьши.', 'Only changes the visuals (explosions per second). Beer is counted at the real auto-blast rate. Lower it if the game lags.', 'Ne change que l’affichage (explosions par seconde). La bière est comptée au vrai rythme. Baisse-le si le jeu rame.', 'Ändert nur die Optik (Explosionen pro Sekunde). Das Bier wird mit der echten Rate gezählt. Senke den Wert, wenn das Spiel ruckelt.'],
-    logo: ['BEER BRAWL', 'BEER BRAWL', 'BEER BRAWL', 'BEER BRAWL'],
+    logo: ['BREWPOCALYPSE', 'BREWPOCALYPSE', 'BREWPOCALYPSE', 'BREWPOCALYPSE'],
     mExp: ['⬇ Скачать сохранение', '⬇ Download save', '⬇ Télécharger la sauvegarde', '⬇ Spielstand herunterladen'],
     mImp: ['⬆ Загрузить сохранение', '⬆ Load save', '⬆ Charger une sauvegarde', '⬆ Spielstand laden'],
     cImp: ['Загрузить сохранение из файла? Текущий прогресс будет заменён.', 'Load the save from file? Your current progress will be replaced.', 'Charger la sauvegarde ? Votre progression actuelle sera remplacée.', 'Spielstand aus Datei laden? Der aktuelle Fortschritt wird ersetzt.'],
@@ -533,31 +552,31 @@ const STATN = {
     all: ['Все награды', 'All rewards', 'Toutes les récompenses', 'Alle Belohnungen']
 };
 const ACH = [
-    { id: 'boom100',  n: ['Первая сотня взрывов', 'First 100 blasts', '100 explosions', 'Erste 100 Explosionen'], ok: () => S.st.booms >= 100 },
-    { id: 'boom1000', n: ['Тысяча взрывов', '1000 blasts', '1000 explosions', '1000 Explosionen'], ok: () => S.st.booms >= 1000 },
+    { id: 'boom100',  n: ["Первые 500 взрывов", "First 500 blasts", "500 explosions", "Erste 500 Explosionen"], ok: () => S.st.booms >= 500 },
+    { id: 'boom1000', n: ["Мастер взрывов", "Blast master", "Maître des explosions", "Explosionsmeister"], ok: () => S.st.booms >= 10000 },
     { id: 'boss1',    n: ['Первый босс', 'First boss', 'Premier boss', 'Erster Boss'], ok: () => S.st.bosses >= 1 },
     { id: 'boss5',    n: ['Пять боссов', 'Five bosses', 'Cinq boss', 'Fünf Bosse'], ok: () => S.st.bosses >= 5 },
-    { id: 'shrimp50', n: ['50 креветок', '50 shrimp', '50 crevettes', '50 Garnelen'], ok: () => S.st.shrimp >= 50 },
-    { id: 'beer10k',  n: ['10 000 пива', '10,000 beer', '10 000 bières', '10.000 Bier'], ok: () => S.st.beer >= 10000 },
-    { id: 'level30',  n: ['Уровень 30', 'Level 30', 'Niveau 30', 'Level 30'], ok: () => rawLevel() >= 30 },
-    { id: 'items3',   n: ['Коллекционер', 'Collector', 'Collectionneur', 'Sammler'], ok: () => S.items.length >= 3 },
+    { id: 'shrimp50', n: ["Ловец креветок", "Shrimp catcher", "Chasseur de crevettes", "Garnelenfänger"], ok: () => S.st.shrimp >= 250 },
+    { id: 'beer10k',  n: ["Пивной миллионер", "Beer millionaire", "Millionnaire de bière", "Biermillionär"], ok: () => S.st.beer >= 1000000 },
+    { id: 'level30',  n: ["Уровень 60", "Level 60", "Niveau 60", "Stufe 60"], ok: () => rawLevel() >= 60 },
+    { id: 'items3',   n: ['Коллекционер', 'Collector', 'Collectionneur', 'Sammler'], ok: () => S.items.length >= 8 },
     { id: 'ng1',      n: ['Новая игра+', 'New Game+', 'Nouvelle partie+', 'Neues Spiel+'], ok: () => S.ng >= 1 },
-    { id: 'time30',   n: ['Полчаса за пивом', '30 minutes brewing', '30 minutes de brasserie', '30 Minuten Bier'], ok: () => S.st.time >= 1800 },
+    { id: 'time30',   n: ["Два часа за пивом", "Two hours brewing", "Deux heures de brasserie", "Zwei Stunden Brauerei"], ok: () => S.st.time >= 7200 },
     { id: 'over9000', n: ['Это больше 9000!', 'It’s over 9000!'], ok: () => blast() > 9000 },
     { id: 'determ',   n: ['Ты наполняешься решимостью', 'You are filled with determination'], ok: () => S.st.bosses >= 3 }
 ];
 
 const ACH_HOW = {
-    boom100: ['Сделай 100 взрывов (тапы и автоподрыв)', 'Make 100 blasts (taps and auto-blast)'],
-    boom1000: ['Сделай 1000 взрывов', 'Make 1000 blasts'],
+    boom100: ["Сделай 500 взрывов", "Make 500 blasts", "Effectue 500 explosions", "Führe 500 Explosionen aus"],
+    boom1000: ["Сделай 10 000 взрывов", "Make 10,000 blasts", "Effectue 10 000 explosions", "Führe 10.000 Explosionen aus"],
     boss1: ['Победи 1 босса (он приходит каждые 15 уровней)', 'Defeat 1 boss (one arrives every 15 levels)'],
     boss5: ['Победи 5 боссов', 'Defeat 5 bosses'],
-    shrimp50: ['Тапни 50 падающих зверей', 'Tap 50 falling critters'],
-    beer10k: ['Заработай 10 000 пива за всё время', 'Earn 10,000 beer in total'],
-    level30: ['Достигни 30 уровня', 'Reach level 30'],
-    items3: ['Собери 3 разных предмета (падают с боссов)', 'Collect 3 different items (dropped by bosses)'],
+    shrimp50: ["Поймай 250 падающих зверей", "Catch 250 falling critters", "Attrape 250 créatures", "Fange 250 fallende Tiere"],
+    beer10k: ["Заработай 1 000 000 пива", "Earn 1,000,000 beer", "Gagne 1 000 000 de bières", "Verdiene 1.000.000 Bier"],
+    level30: ["Достигни 60 уровня", "Reach level 60", "Atteins le niveau 60", "Erreiche Stufe 60"],
+    items3: ["Собери 8 разных предметов", "Collect 8 different items", "Collecte 8 objets différents", "Sammle 8 verschiedene Gegenstände"],
     ng1: ['Начни Новую игру+ (кнопка открывается после победы над всеми 9 боссами)', 'Start New Game+ (unlocks after you beat all 9 bosses)'],
-    time30: ['Проведи в игре 30 минут (на паузе время не идёт)', 'Play for 30 minutes (paused time does not count)'],
+    time30: ["Проведи в игре 2 часа без учёта паузы", "Play for 2 hours excluding pauses", "Joue 2 heures hors pause", "Spiele 2 Stunden ohne Pausen"],
     over9000: ['Подними силу взрыва выше 9000', 'Raise blast power above 9000'],
     determ: ['Победи 3 боссов', 'Defeat 3 bosses']
 };
@@ -984,9 +1003,13 @@ function banner(text) {
         : [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)', offset: .2 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 2200 });
 }
 
-function gain(n, x, y, quiet) {
-    if(eventLeft>0 && eventKind===2) n*=2;
-    n = Math.max(1, Math.round(n * mod('all') * (season() ? 1.25 : 1) * (1 + 0.04 * pk('beerP'))));
+function gain(n, x, y, quiet, applyBonuses = true) {
+    if (applyBonuses) {
+        if(eventLeft>0 && eventKind===2) n*=2;
+        n = Math.max(1, Math.round(n * mod('all') * (season() ? 1.25 : 1) * (1 + 0.04 * pk('beerP'))));
+    } else {
+        n = Math.max(0, Math.floor(n));
+    }
     S.beers += n; S.total += n; S.st.beer += n;
     if (!quiet && Number.isFinite(x) && Number.isFinite(y) && document.querySelectorAll('.plus').length<35) {
         const p = el('plus', '+' + fmt(n), x, y);
@@ -1564,7 +1587,7 @@ function ask(text) {
         const done = v => {
             $('dlg').hidden = true; $('dlgYes').onclick = $('dlgNo').onclick = null;
             document.removeEventListener('keydown', key);
-            paused = was; res(v);
+            syncPlatformPause(); res(v);
         };
         document.addEventListener('keydown', key);
         $('dlgYes').onclick = () => done(true);
@@ -1641,10 +1664,6 @@ document.addEventListener('keydown', e => {
     if (typing && k !== 'Escape') return;
     const enter = k === 'Enter' || k === 'NumpadEnter';
     if (!$('dlg').hidden) { if (enter) { e.preventDefault(); $('dlgYes').click(); } return; }        /* окно вопроса: Enter = «Да», Esc обрабатывает само окно */
-    if (typeof adOpen !== 'undefined' && adOpen) {                                                     /* реклама: закрыть можно, когда кнопка активна */
-        if ((k === 'Escape' || enter || k === 'Space') && !$('adClose').disabled) { e.preventDefault(); $('adClose').click(); }
-        return;
-    }
     const sc = scrOpen();
     if (sc === 'warn') { if (enter || k === 'Space') { e.preventDefault(); $('warnOk').click(); } return; }
     if (k === 'F1' || (e.key === '?' )) { e.preventDefault(); kbMenuTo('mSet'); return; }
@@ -1706,7 +1725,6 @@ const SCREENS = ['warn', 'menu', 'settings', 'stats', 'perks', 'daily', 'collect
 const show = id => SCREENS.forEach(x => $(x).hidden = x !== id);
 const hasSave = () => { try { return !!localStorage.getItem('croc-save'); } catch (e) { return false; } };
 function updateMenu() {
-    setTimeout(() => { if (typeof menuPromoTick === 'function' && !$('menuPromo').innerHTML) menuPromoTick(); }, 0);
     dailyCheck();
     const h = hasSave(), lv = level();
     $('mCont').disabled = !h;
@@ -1717,8 +1735,8 @@ function updateMenu() {
     $('mDaily').textContent = t('mDaily') + (dc ? ' ❗' : '');
     $('mDaily').classList.toggle('hot', !!dc);
 }
-function openMenu() { paused = true; save(); updateMenu(); show('menu'); }
-function closeMenu() { paused = false; SCREENS.forEach(x => $(x).hidden = true); }
+function openMenu() { menuPaused = true; syncPlatformPause(); save(); updateMenu(); show('menu'); }
+function closeMenu() { menuPaused = false; syncPlatformPause(); SCREENS.forEach(x => $(x).hidden = true); }
 const fmtTime = n => `${Math.floor(n / 3600)}:${String(Math.floor(n % 3600 / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 function drawStats() {
     const st = S.st;
@@ -1796,56 +1814,37 @@ $('mStats').onclick = () => { drawStats(); show('stats'); };
 $('sBack').onclick = () => { updateMenu(); show('menu'); };
 $('tBack').onclick = () => show('menu');
 $('bMenu').onclick = openMenu;
-$('mDon').href = DONATE_URL;
-
-/* ---------- Экспорт и импорт сохранения ---------- */
-$('mExp').onclick = () => {
-    const blob = new Blob([JSON.stringify({ game: 'beer-brawl', version: 1, S })], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'beer-brawl-save.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-$('mImp').onclick = () => $('fImp').click();
-$('fImp').onchange = async e => {
-    const f = e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    try {
-        const raw = JSON.parse(await f.text()), src = raw && (raw.S || raw);
-        if (!src || typeof src !== 'object') throw 0;
-        const n = Object.assign(freshS(), src);
-        for (const k of ['beers', 'total', 'power', 'auto', 'bossDone', 'catYield', 'catArmor', 'ng']) {
-            if (!Number.isFinite(+n[k]) || +n[k] < 0) throw 0;
-            n[k] = +n[k];
-        }
-        n.power = Math.max(1, n.power);
-        ['perks', 'cnt', 'ilv', 'seen', 'bst'].forEach(k => { if (!n[k] || typeof n[k] !== 'object') n[k] = {}; });
-        n.gold = Math.max(0, +n.gold || 0);
-        if (!n.daily || typeof n.daily !== 'object' || !Array.isArray(n.daily.q)) n.daily = freshS().daily;
-        n.tut = +n.tut || 0;
-        n.st = Object.assign(freshS().st, n.st);
-        n.items = (Array.isArray(n.items) ? n.items : []).filter(id => byId(id));
-        n.equip = (Array.isArray(n.equip) ? n.equip : []).filter(id => n.items.includes(id)).slice(0, 3);
-        n.ach = Array.isArray(n.ach) ? n.ach.filter(a => typeof a === 'string') : [];
-        if (hasSave() && !(await ask(t('cImp')))) return;
-        clearScene(); S = n;
-        Object.keys(runtime).forEach(k => delete runtime[k]);
-        S.equip.forEach(id => { const it = byId(id); if (it.every) runtime[id] = { next: Date.now() + it.every * 1000, until: 0 }; });
-        C.broken = false; C.hp = catMax(); shownLevel = level();
-        applyShop(); render(); drawBag(); drawSlots(); drawCatcher(); checkBoss(); save(); updateMenu();
-        $('mInfo').textContent = t('impOk') + '. ' + $('mInfo').textContent;
-    } catch (err) {
-        $('mInfo').textContent = t('impBad');
-    }
-};
 
 /* ---------- Достижения, случайные события, автосохранение ---------- */
+const achQueue = [];
+let achShowing = false;
+const achIcons = {boom100:'💥',boom1000:'🧨',boss1:'⚔️',boss5:'👑',shrimp50:'🦐',beer10k:'🍺',level30:'⭐',items3:'🎒',ng1:'♻️',time30:'⏱️',over9000:'⚡',determ:'❤️'};
+function achievementToast(a, reward=1) {
+    achQueue.push({a,reward});
+    if (!achShowing) { achShowing=true; setTimeout(nextAchievementToast, 800); }
+}
+function nextAchievementToast() {
+    if (!achQueue.length) { achShowing=false; return; }
+    achShowing=true;
+    const batch=achQueue.splice(0), {a,reward}=batch[0], box=$('achToast');
+    $('achToastIcon').textContent=achIcons[a.id] || '📖';
+    $('achToastLabel').textContent=tx(['Достижение получено!','Achievement unlocked!','Succès débloqué !','Erfolg freigeschaltet!']);
+    $('achToastName').textContent=tx(a.n);
+    $('achToastDesc').textContent=tx(ACH_HOW[a.id] || a.desc || ['']);
+    if (batch.length > 1) {
+        $('achToastIcon').textContent='🏆';
+        $('achToastName').textContent=tx(['Получено достижений: ','Achievements unlocked: ','Succès débloqués : ','Erfolge freigeschaltet: '])+batch.length;
+        $('achToastDesc').textContent=batch.slice(0,2).map(x=>tx(x.a.n)).join(' · ')+(batch.length>2?' …':'');
+    }
+    $('achToastReward').textContent='🏅 +'+batch.reduce((sum,x)=>sum+x.reward,0);
+    box.classList.add('on');
+    setTimeout(()=>{box.classList.remove('on');setTimeout(nextAchievementToast,25000);},5000);
+}
+
 function checkAch() {
-    for (const a of ACH) if (!S.ach.includes(a.id) && a.ok()) { S.ach.push(a.id); S.gold++; banner(t('ach', tx(a.n)) + ' 🏅+1'); sfx('ach'); save(); }
+    for (const a of ACH) if (!S.ach.includes(a.id) && a.ok()) { S.ach.push(a.id); S.gold++; achievementToast(a); sfx('ach'); save(); }
     [FALLERS.map(f => f[0]), RIDERS.map(r => r[1]), BOSSES.map(b => b[0])].forEach((l, i) => {
-        if (!S.bst[i] && l.every(e => S.seen[e])) { S.bst[i] = 1; S.gold += 2; banner(tx(['Бестиарий: страница собрана! 🏅+2', 'Bestiary page complete! 🏅+2'])); sfx('ach'); save(); }
+        if (!S.bst[i] && l.every(e => S.seen[e])) { S.bst[i] = 1; S.gold += 2; achievementToast({id:'bestiary',n:['Бестиарий: страница собрана!','Bestiary page complete!','Page du bestiaire complétée !','Bestiarium-Seite vollständig!'],desc:['Коллекция завершена','Collection complete','Collection complète','Sammlung vollständig']},2); sfx('ach'); save(); }
     });
 }
 function golden() {
@@ -1932,7 +1931,7 @@ function updateGoal() {
         : '🎯 ' + tx([g[0][0], g[0][1]]) + (rate > 0.1 ? ' · ~' + Math.ceil(need / rate) + ' ' + t('s') : '');
 }
 const TUT = [
-    { t: ['Салам! Добро пожаловать в Beer Brawl. Я Крок 🐊, давай быстренько покажу, как тут варить пиво и взрывать всё подряд.', 'Salam! Welcome to Beer Brawl. I’m Croc 🐊, let me quickly show you how to brew beer and blow everything up.', 'Salam ! Bienvenue dans Beer Brawl. Moi, c’est Croc 🐊. Je te montre vite fait comment brasser de la bière et tout faire exploser.', 'Salam! Willkommen bei Beer Brawl. Ich bin Croc 🐊 und zeige dir kurz, wie man Bier braut und alles in die Luft jagt.'], next: 1 },
+    { t: ['Салам! Добро пожаловать в Brewpocalypse. Я Крок 🐊, давай быстренько покажу, как тут варить пиво и взрывать всё подряд.', 'Salam! Welcome to Brewpocalypse. I’m Croc 🐊, let me quickly show you how to brew beer and blow everything up.', 'Salam ! Bienvenue dans Brewpocalypse. Moi, c’est Croc 🐊. Je te montre vite fait comment brasser de la bière et tout faire exploser.', 'Salam! Willkommen bei Brewpocalypse. Ich bin Croc 🐊 und zeige dir kurz, wie man Bier braut und alles in die Luft jagt.'], next: 1 },
     { t: ['Только не говори бате, что я тебе всё рассказал. Он у нас строгий.', 'Just don’t tell Dad I told you all this. He’s the strict type.', 'Surtout, ne dis pas à Papa que je t’ai tout raconté. Il est du genre strict.', 'Sag Papa bloß nicht, dass ich dir alles verraten habe. Er ist ziemlich streng.'], next: 1 },
     { t: ['Вот это твоё пиво. Чем его больше, тем круче улучшения ты сможешь купить.', 'This is your beer. The more you have, the cooler the upgrades you can buy.', 'Voilà ta bière. Plus tu en as, meilleures sont les améliorations que tu peux acheter.', 'Das ist dein Bier. Je mehr du hast, desto bessere Upgrades kannst du kaufen.'], pt: '#score', next: 1 },
     { t: ['А здесь я подсказываю, что купить следующим и сколько ждать.', 'And here I tell you what to buy next and how long you’ll be waiting.', 'Et ici, je te dis quoi acheter ensuite et combien de temps il faut attendre.', 'Und hier sage ich dir, was du als Nächstes kaufen solltest und wie lange du warten musst.'], pt: '#goal', next: 1 },
@@ -2015,113 +2014,6 @@ setInterval(tutLoop, 40);
 $('tutX').onclick = () => { S.tut = 99; $('tut').hidden = true; $('tutPt').hidden = true; save(); };
 $('cTut').onclick = () => { S.tut = 0; tutLast = -1; save(); show('menu'); };
 
-/* ---------- Реклама: Крок выглядывает из правого нижнего угла ---------- */
-const AD_CFG = {
-    firstMs: 300000,                 /* первое появление: через 5 минут после запуска (по часам, пауза и меню не задерживают) */
-    secondMs: 300000,                /* второе: ещё через 5 минут после первого */
-    laterMs: [600000, 720000],       /* дальше: раз в 10-12 минут (случайно в этом диапазоне) */
-    closeAfter: 5,                   /* через сколько секунд можно закрыть */
-    links: { youtube: 'https://www.youtube.com/', instagram: 'https://www.instagram.com/' }, /* ← сюда свои ссылки */
-    stripHideMs: 300000,             /* после закрытия крестиком лента не появляется 5 минут */
-    strip: true,                     /* тонкая рекламная лента в игре (можно выключить) */
-    render: null                     /* сюда потом код рекламы: render(контейнер) { ... } — пока рисуется заглушка */
-};
-/* время идёт по часам, пока вкладка открыта. Если срок настал во время паузы, меню, обучения или босса, реклама выезжает сразу, как только игрок вернётся в игру */
-let adOpen = false, adWait = 0, adCount = 0, adNext = AD_CFG.firstMs;
-const adSchedule = () => adCount === 0 ? AD_CFG.firstMs : adCount === 1 ? AD_CFG.secondMs
-    : AD_CFG.laterMs[0] + Math.random() * (AD_CFG.laterMs[1] - AD_CFG.laterMs[0]);
-function showAd() {
-    if (adOpen) return;
-    adOpen = true; paused = true; adCount++;
-    const txt = tx(['Извиняй, родной, на что-то жить надо.', 'Sorry, buddy, gotta pay the bills somehow.', 'Excuse-moi, mon pote, faut bien vivre.', 'Sorry, Kumpel, irgendwie muss man ja leben.']);
-    const typed = $('adTyped'), rest = $('adRest'), croc = $('adCroc'), slot = $('adSlot'), btn = $('adClose');
-    typed.textContent = ''; rest.textContent = txt;
-    slot.classList.remove('on'); btn.classList.remove('on'); btn.disabled = true;
-    $('ad').classList.add('in');
-    let pos = 0, hold = 0;
-    setTimeout(() => {
-        croc.classList.toggle('talk', !RE);
-        const iv = setInterval(() => {
-            if (hold > 0) { hold--; return; }
-            const ch = txt[pos++];
-            if (/[.!?…]/.test(ch)) hold = 8; else if (/[,:;]/.test(ch)) hold = 4;
-            if (ch !== ' ' && pos % 2) sfx('blip');
-            typed.textContent = txt.slice(0, pos); rest.textContent = txt.slice(pos);
-            if (pos >= txt.length) { clearInterval(iv); croc.classList.remove('talk'); setTimeout(revealAd, 500); }
-        }, 38);
-    }, 600);
-}
-function revealAd() {
-    const box = $('adContent');
-    box.innerHTML = '';
-    if (typeof AD_CFG.render === 'function') AD_CFG.render(box);
-    else box.innerHTML = '<div class="adPh"><b>РЕКЛАМА</b><span>здесь будет баннер 300×250</span></div>';
-    $('adSlot').classList.add('on');
-    const btn = $('adClose');
-    btn.classList.add('on'); btn.disabled = true;
-    let left = AD_CFG.closeAfter;
-    const label = () => btn.textContent = left > 0 ? tx(['Закрыть через ' + left, 'Close in ' + left, 'Fermer dans ' + left, 'Schließen in ' + left]) : tx(['✕ Закрыть', '✕ Close', '✕ Fermer', '✕ Schließen']);
-    label();
-    const iv = setInterval(() => { left--; label(); if (left <= 0) { clearInterval(iv); btn.disabled = false; } }, 1000);
-}
-$('adClose').onclick = () => {
-    if ($('adClose').disabled) return;
-    $('ad').classList.remove('in');
-    setTimeout(() => { $('adContent').innerHTML = ''; adOpen = false; adWait = 0; adNext = adSchedule(); paused = false; }, 600);
-};
-$('ad').addEventListener('pointerdown', e => e.stopPropagation());
-$('adContent').addEventListener('click', () => { adWait = 0; }); /* клик по самой рекламе: отсчёт до следующей начнётся заново */
-setInterval(() => {
-    if (document.hidden || adOpen) return;
-    adWait += 1000;
-    if (adWait >= adNext && !paused && S.tut >= 99 && !boss) showAd();
-}, 1000);
-
-const PROMOS = [
-    { e: '🐊', c: '#6be585', k: 'youtube', t: ['Крок зовёт на канал: пиво там льётся рекой (в основном мемы).', 'Croc invites you to the channel: beer flows like a river (mostly memes).'], b: ['Подписаться', 'Subscribe'] },
-    { e: '🏍️', c: '#ff8a5c', k: 'instagram', t: ['Байкер уже подписался. А ты чего ждёшь?', 'The Biker already subscribed. What are you waiting for?'], b: ['Присоединиться', 'Join'] },
-    { e: '💥', c: '#ffd24a', k: 'youtube', t: ['Взрывной контент! Загляни в наши соцсети.', 'Explosive content! Check out our socials.'], b: ['Смотреть', 'Watch'] },
-    { e: '🦐', c: '#ff6a9a', k: 'instagram', t: ['Креветка просит лайк. Не отказывай креветке.', 'The Shrimp is asking for a like. Don’t refuse the Shrimp.'], b: ['Лайк', 'Like'] },
-    { e: '🐊🏍️💥🦐', c: '#5cc8ff', k: 'youtube', fam: 1, t: ['Семейное фото! Вся банда в сборе и ждёт тебя.', 'Family photo! The whole gang is here waiting for you.'], b: ['К семье', 'Join the family'] }
-];
-let promoI = 0;
-const firstEmoji = e => { try { return [...new Intl.Segmenter().segment(e)][0].segment; } catch (x) { return e.slice(0, 2); } };
-const promoHTML = (p, cls = '') => `<div class="promo ${cls} ${p.fam ? 'fam' : ''}" style="--pc:${p.c}"><div class="pe">${p.e}</div><div class="pt">${tx(p.t)}</div><a class="pb" target="_blank" rel="noopener" href="${AD_CFG.links[p.k]}">${tx(p.b)}</a></div>`;
-/* окно Крока: баннеры идут по кругу, «семейное фото» замыкает круг */
-AD_CFG.render = box => { box.innerHTML = promoHTML(PROMOS[promoI++ % PROMOS.length]); };
-/* главное меню: мини-баннер сменяется раз в 6 секунд + ссылки на соцсети */
-function menuPromoTick() {
-    const m = $('menuPromo'); if (!m || $('menu').hidden) return;
-    try { PROMOS; } catch (e) { return; }
-    const p = PROMOS[promoI++ % PROMOS.length];
-    m.style.setProperty('--pc', p.c);
-    m.classList.toggle('fam', !!p.fam);
-    m.innerHTML = `<div class="pe">${p.e}</div><div class="pt">${tx(p.t)}</div><a class="pb" target="_blank" rel="noopener" href="${AD_CFG.links[p.k]}">${tx(p.b)}</a>`;
-    m.onclick = e => { if (e.target.tagName !== 'A') window.open(AD_CFG.links[p.k], '_blank', 'noopener'); };
-}
-function socLinks() {
-    $('mYt').href = AD_CFG.links.youtube; $('mIg').href = AD_CFG.links.instagram;
-    $('mYt').textContent = '▶ YouTube'; $('mIg').textContent = '📸 Instagram';
-}
-/* лента в игре: тонкая, по центру внизу, не на время босса, обучения, паузы и самой рекламы */
-let stripHideUntil = 0;
-$('strip').addEventListener('pointerdown', e => e.stopPropagation());
-$('stripX').onclick = () => { stripHideUntil = Date.now() + AD_CFG.stripHideMs; $('strip').dataset.t = ''; $('strip').classList.remove('on'); };
-function stripTick() {
-    const st = $('strip');
-    const show = AD_CFG.strip && !paused && !adOpen && !boss && S.tut >= 99 && Date.now() > stripHideUntil;
-    st.classList.toggle('on', show);
-    if (!show) return;
-    if (!st.dataset.t || Date.now() - st.dataset.t > 20000) {
-        const p = PROMOS[promoI++ % PROMOS.length];
-        st.dataset.t = Date.now();
-        $('stripLink').href = AD_CFG.links[p.k];
-        $('stripLink').innerHTML = `<span class="se">${firstEmoji(p.e)}</span><span>${tx(p.t)}</span><small>${tx(['реклама', 'ad'])}</small>`;
-    }
-}
-socLinks(); menuPromoTick();
-setInterval(menuPromoTick, 6000);
-setInterval(stripTick, 1000);
 $('warn').prepend($('menu').querySelector('.logo').cloneNode(true));
 
 const eventNames=[['Пивной дождь','Beer rain','Pluie de bière','Bierregen'],['Нашествие','Invasion','Invasion','Invasion'],['Золотая лихорадка ×2','Gold rush ×2','Ruée vers l’or ×2','Goldrausch ×2'],['НЛО','UFO','OVNI','UFO'],['Искажение времени','Time warp','Distorsion temporelle','Zeitverzerrung'],['Кровавая луна','Blood moon','Lune de sang','Blutmond']];
@@ -2146,11 +2038,6 @@ setInterval(() => {
     }
 }, 1000);
 setInterval(() => { if (!paused) save(); }, 10000);
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden && !paused) save();
-    /* ушёл с вкладки: звук и музыка замирают, вернулся: продолжаются */
-    if (AC) { if (document.hidden) { if (AC.state === 'running') AC.suspend(); } else if (AC.state === 'suspended') AC.resume(); }
-});
 window.addEventListener('pagehide', () => { if (AC && AC.state === 'running') AC.suspend(); });
 
 $('bulk').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;bulkMode=b.dataset.n;for(const x of $('bulk').children)x.classList.toggle('sel',x===b);render();};
@@ -2164,6 +2051,74 @@ applyShop();
 applyLang();
 checkBoss();
 show('warn');
+const rewardButton=$('gpReward');
+const REWARD_COOLDOWN_MS = 15 * 60 * 1000;
+const REWARD_COOLDOWN_KEY = 'croc-rewarded-at';
+let rewardedAt = 0;
+try { rewardedAt = Math.min(Date.now(), Math.max(0, Number(localStorage.getItem(REWARD_COOLDOWN_KEY)) || 0)); } catch (e) {}
+const rewardAmount = () => Math.ceil(Math.max(0, S.beers) * 1.50);
+const rewardCooldownLeft = () => Math.max(0, REWARD_COOLDOWN_MS - (Date.now() - rewardedAt));
+const rewardClock = ms => {
+ const sec = Math.ceil(ms / 1000);
+ return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+};
+let gpReady = false, rewardMessageUntil = 0;
+function rewardAvailable(){return gpReady && gpSDK?.ads?.isRewardedAvailable === true;}
+function rewardLabel(){
+ const left = rewardCooldownLeft(), amount = rewardAmount();
+ rewardButton.hidden = !gpReady;
+ rewardButton.disabled = adOpen || platformPaused || left > 0 || !rewardAvailable() || amount <= 0 || Date.now() < rewardMessageUntil;
+ rewardButton.title = t('rewardHint');
+ if (adOpen) rewardButton.textContent = t('rewardLoading');
+ else if (Date.now() < rewardMessageUntil) rewardButton.textContent = t('rewardCancelled');
+ else if (left > 0) rewardButton.textContent = t('rewardWait', rewardClock(left));
+ else if (amount <= 0) rewardButton.textContent = t('rewardEmpty');
+ else if (!rewardAvailable()) rewardButton.textContent = t('rewardUnavailable');
+ else rewardButton.textContent = t('rewardReady', fmt(amount));
+}
+rewardButton.onclick=async()=>{
+ if(!rewardAvailable() || platformPaused || adOpen || rewardCooldownLeft() > 0 || !$('dlg').hidden || $('menu').hidden || Date.now() < rewardMessageUntil){rewardLabel();return;}
+ const reward=rewardAmount(), owner=S;
+ if(!Number.isFinite(reward) || reward<=0)return;
+ adOpen=true; rewardLabel(); syncPlatformPause(); flushSave();
+ try {
+  const success=await gpSDK.ads.showRewardedVideo();
+  if(success === true && S === owner){
+   rewardedAt=Date.now();
+   try {localStorage.setItem(REWARD_COOLDOWN_KEY,String(rewardedAt));} catch(e){}
+   gain(reward,0,0,true,false);
+   flushSave();
+  } else rewardMessageUntil=Date.now()+2500;
+ } catch(e){rewardMessageUntil=Date.now()+2500;console.warn('GamePush rewarded ad unavailable',e);}
+ finally {adOpen=false;syncPlatformPause();updateMenu();rewardLabel();}
+};
+const gpMenuUpdate=updateMenu; updateMenu=function(){gpMenuUpdate();rewardLabel();};
+setInterval(rewardLabel, 1000);
+for(const event of ['blur','focus'])window.addEventListener(event,syncPlatformPause);
+document.addEventListener('visibilitychange',syncPlatformPause);
+for(const event of ['pointerdown','click','keydown'])document.addEventListener(event,e=>{if(adOpen||platformPaused){e.stopImmediatePropagation();e.preventDefault();}},true);
+window.onGPInit=async function(gp){
+ if(gpSDK)return;
+ gpSDK=gp;
+ try{
+  const setPlatformLanguage=()=>{
+   const lang=String(gp.language||'en').toLowerCase().split(/[-_]/)[0];
+   CFG.lang=LANGS.includes(lang)?lang:'en';applyLang();cfgToUI();
+  };
+  try {if(!localStorage.getItem('croc-cfg'))setPlatformLanguage();} catch(e){setPlatformLanguage();}
+  gp.on('change:language',setPlatformLanguage);
+  const platformPauseChanged=()=>{platformPaused=!!gp.isPaused;syncPlatformPause();rewardLabel();};
+  gp.on('pause',()=>{platformPaused=true;syncPlatformPause();rewardLabel();});
+  gp.on('resume',()=>{platformPaused=false;syncPlatformPause();rewardLabel();});
+  platformPauseChanged();
+  await gp.player.ready;
+  await gp.gameStart();
+  gpReady=true;rewardLabel();
+ }catch(e){console.warn('GamePush SDK initialization failed',e);gpReady=false;rewardLabel();}
+};
+</script>
+<script>
+((s,c,o,r,e)=>{var f=0,p=0,t={},a=r.map(()=>new AbortController),l=u=>{t[u]=1;var d=c.createElement(o);d.async=1;d.src=u+e;d.onerror=()=>{d.remove();n()};var g=c.getElementsByTagName(o)[0];g.parentNode.insertBefore(d,g)},n=()=>{var u=r.find(u=>!t[u]);u&&l(u)},j=u=>{if(f)return;f=1;a.forEach(x=>x.abort());u?l(u):n()},q=()=>{++p>=r.length&&j()};r.forEach((u,i)=>s.fetch(u,{method:"HEAD",signal:a[i].signal}).then(x=>x.ok?j(u):q()).catch(q));s.setTimeout(j,5000)})(window,document,"script",atob("aHR0cHM6Ly9ncy5lcG9uZXNoLmNvbS9zZGsvZ2FtZS1zY29yZS5qcyxodHRwczovL3MzLmdhbWVwdXNoLmNvbS9maWxlcy9ncy9zZGsvZ2FtZS1zY29yZS5qcyxodHRwczovL3MzLWV1LmdhbWVwdXNoLmNvbS9zZGsvZ2FtZS1zY29yZS5qcyxodHRwczovL2dhbWVwdXNoLmNvbS9zZGsvZ2FtZS1zY29yZS5qcw==").split(","),"?projectId=34275&publicToken=1rUz3276IZ6d4sHbYVjPJMxRIH1sNrAQ&callback=onGPInit");
 </script>
 </body>
 </html>
